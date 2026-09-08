@@ -21,27 +21,27 @@ export async function ingest(kind: 'discovery' | 'snapshots' = 'discovery') {
   const lock = await db.from('job_runs').insert({ job_type: 'ingestion' }).select('id').single();
   if (lock.error || !lock.data) throw new AppError('An ingestion scan is already running.', 409);
   const jobId = lock.data.id;
-  const usage =
-    checked(
-      await db
-        .from('job_runs')
-        .select('search_calls')
-        .gte('started_at', new Date(Date.now() - 24 * 3600000).toISOString()),
-    ) || [];
-  const budget = Math.max(
-    0,
-    Number(process.env.YOUTUBE_DAILY_SEARCH_LIMIT || 90) -
-      usage.reduce((s, j) => s + j.search_calls, 0),
-  );
-  const yt = new YoutubeClient(Math.min(20, budget), async () => {
-    checked(
-      await db
-        .from('job_runs')
-        .update({ search_calls: yt.searchCalls, read_calls: yt.readCalls })
-        .eq('id', jobId),
-    );
-  });
   try {
+    const usage =
+      checked(
+        await db
+          .from('job_runs')
+          .select('search_calls')
+          .gte('started_at', new Date(Date.now() - 24 * 3600000).toISOString()),
+      ) || [];
+    const budget = Math.max(
+      0,
+      Number(process.env.YOUTUBE_DAILY_SEARCH_LIMIT || 90) -
+        usage.reduce((s, j) => s + j.search_calls, 0),
+    );
+    const yt = new YoutubeClient(Math.min(20, budget), async () => {
+      checked(
+        await db
+          .from('job_runs')
+          .update({ search_calls: yt.searchCalls, read_calls: yt.readCalls })
+          .eq('id', jobId),
+      );
+    });
     const game = checked(
       await db.from('games').select('*').eq('slug', 'gta-vi').eq('active', true).single(),
     );

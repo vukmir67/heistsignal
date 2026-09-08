@@ -17,7 +17,8 @@ export const POST = route(async (req) => {
   const input = schema.parse(await jsonBody(req));
   const db = await authClient();
   if (input.action === 'logout') {
-    await db.auth.signOut();
+    const { error } = await db.auth.signOut();
+    if (error) throw new AppError('Unable to sign out. Please try again.', 503);
     return { redirect: '/' };
   }
   if (!input.email || !input.password) throw new AppError('Email and password are required.');

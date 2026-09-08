@@ -1,5 +1,7 @@
 # Live service setup — 2026-09-07
 
+> Current state: see [2026-09-09 operations](docs/OPERATIONS.md). The application now lives in `C:\Users\pc\Documents\ChatGPT\Heistsignal`. Entries below are historical and may be superseded by that document.
+
 ## Completed
 
 - Vercel account authenticated; project `vukmir/heistsignal` created and linked.

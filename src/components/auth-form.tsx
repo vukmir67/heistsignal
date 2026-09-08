@@ -3,9 +3,17 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, Loader2 } from 'lucide-react';
 import { Button } from './ui/button';
-export function AuthForm({ signup = false, demo }: { signup?: boolean; demo: boolean }) {
+export function AuthForm({
+  signup = false,
+  demo,
+  initialMessage = '',
+}: {
+  signup?: boolean;
+  demo: boolean;
+  initialMessage?: string;
+}) {
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(initialMessage);
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setBusy(true);

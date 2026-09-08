@@ -82,6 +82,30 @@ describe('explainable opportunity scores', () => {
   it('ignores future snapshots', () => {
     expect(velocity([snap(-24, 100), snap(0, 200), snap(24, 999999)], time).views_gained).toBe(100);
   });
+  it('uses actual elapsed time for irregular startup observations', () => {
+    const result = velocity([snap(-10, 100), snap(-8, 300), snap(0, 1900)], time);
+    expect(result.per_hour).toBe(180);
+    expect(result.acceleration).toBe(100);
+  });
+  it('does not invent momentum from missing history or a zero baseline', () => {
+    expect(velocity([snap(-2, 10), snap(0, 30)], time).acceleration).toBeNull();
+    expect(velocity([snap(-4, 10), snap(-2, 10), snap(0, 30)], time).acceleration).toBeNull();
+  });
+  it('deduplicates observations and discards non-finite counts', () => {
+    const result = velocity([snap(0, 300), snap(-2, 100), snap(-2, 200), snap(-1, Infinity)], time);
+    expect(result.samples).toBe(2);
+    expect(result.per_hour).toBe(50);
+    expect(result.acceleration).toBeNull();
+  });
+  it('reports a measured slowdown to zero', () => {
+    expect(velocity([snap(-4, 100), snap(-2, 300), snap(0, 300)], time).acceleration).toBe(-100);
+  });
+  it('does not give an empty topic a competition opportunity or data confidence', () => {
+    const topic = analyzeTopic({ ...demoDataset().topics[0], videos: [] }, time);
+    expect(topic.score.total).toBe(0);
+    expect(topic.statistical_confidence).toBe(0);
+    expect(topic.momentum).toBeNull();
+  });
   it('prefers small creator breakouts to weak large-channel uploads', () => {
     const small = breakout(140000, 8000);
     const large = breakout(200000, 4000000);

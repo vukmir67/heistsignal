@@ -1,5 +1,7 @@
 # HeistSignal
 
+**Current checkout (2026-09-09):** `C:\Users\pc\Documents\ChatGPT\Heistsignal` is the canonical application and Git repository. See [current operations and remaining blockers](docs/OPERATIONS.md). Earlier handoff entries in `SETUP-STATUS.md` describe historical states.
+
 **Find the topic before it blows up.**
 
 HeistSignal is a GTA VI creator-intelligence MVP built with Next.js App Router, React, TypeScript, Tailwind CSS, shadcn-style UI primitives, Supabase PostgreSQL/Auth, Recharts, OpenAI, Paddle, and Resend. The core product is historical analytics: source snapshots → topics → explainable opportunity scores → creator research. AI drafts are an optional layer over the evidence.
@@ -74,7 +76,7 @@ The dry run checks local configuration only; it does not contact or verify the s
 
 This refreshes existing recent videos, records snapshots, applies the existing retention/unavailable-video cleanup, and recalculates topics. It uses YouTube read quota but no search calls. The helper refuses explicit demo mode and enabled AI clustering; keep `AI_CLUSTERING_ENABLED=false` in the server environment too. No provider is connected or purchased by this command.
 
-The command never follows redirects, prints credentials, or retries automatically. If a request fails or times out, inspect the server logs and ingestion job status before retrying: the server may still be working. Successful output contains only validated numeric counts. Space measurements apart; repeated immediate runs do not provide meaningful time-series evidence. The scheduler remains unconfigured and the server must be running for each manual refresh.
+The command never follows redirects, prints credentials, or retries automatically. If a request fails or times out, inspect the server logs and ingestion job status before retrying: the server may still be working. Successful output contains only validated numeric counts. Space measurements apart; repeated immediate runs do not provide meaningful time-series evidence. The server must be running for this manual helper. Automatic local collection is now available via `npm run data:collect` and the Codex heartbeat; see `docs/OPERATIONS.md`.
 
 `npm run test:ops` checks local targeting, authentication, safe summaries, and non-retry behavior. It is also included in `npm run check` alongside typecheck, lint, and the core tests.
 ## YouTube and scheduled collection

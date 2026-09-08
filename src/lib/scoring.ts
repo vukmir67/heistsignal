@@ -33,16 +33,28 @@ export function opportunityScore(components: Weights, weights = DEFAULT_WEIGHTS)
     },
   };
 }
+export function normalizeSnapshots(snapshots: Snapshot[], now = Date.now()) {
+  const byTime = new Map<number, Snapshot>();
+  for (const snapshot of snapshots) {
+    const time = Date.parse(snapshot.captured_at);
+    if (
+      Number.isFinite(time) &&
+      time <= now &&
+      Number.isFinite(snapshot.views) &&
+      snapshot.views >= 0
+    )
+      byTime.set(time, snapshot);
+  }
+  return [...byTime.entries()].sort(([a], [b]) => a - b).map(([, snapshot]) => snapshot);
+}
 export function velocity(snapshots: Snapshot[], now = Date.now()) {
-  const items = [...snapshots]
-    .filter((s) => Date.parse(s.captured_at) <= now && s.views >= 0)
-    .sort((a, b) => Date.parse(a.captured_at) - Date.parse(b.captured_at));
+  const items = normalizeSnapshots(snapshots, now);
   const last = items.at(-1);
   if (!last || items.length < 2)
     return {
       views_gained: 0,
       per_hour: 0,
-      acceleration: 0,
+      acceleration: null as number | null,
       growth: null as number | null,
       samples: items.length,
     };
@@ -54,20 +66,45 @@ export function velocity(snapshots: Snapshot[], now = Date.now()) {
     (Date.parse(last.captured_at) - Date.parse(base.captured_at)) / 3600000,
   );
   const gained = Math.max(0, last.views - base.views);
-  const prior = items.filter(
+  let comparisonBase = base;
+  let prior = items.filter(
     (s) =>
       Date.parse(s.captured_at) < Date.parse(base.captured_at) &&
       Date.parse(s.captured_at) >= Date.parse(base.captured_at) - hours * 3600000,
   )[0];
+  // During the first day, compare two observed intervals around the midpoint.
+  // No interpolation or invented observations: each rate uses its actual elapsed time.
+  if (!prior && items.length >= 3) {
+    const midpoint = (Date.parse(items[0].captured_at) + Date.parse(last.captured_at)) / 2;
+    comparisonBase = items
+      .slice(1, -1)
+      .reduce((best, item) =>
+        Math.abs(Date.parse(item.captured_at) - midpoint) <
+        Math.abs(Date.parse(best.captured_at) - midpoint)
+          ? item
+          : best,
+      );
+    prior = items[0];
+  }
   const previousRate = prior
-    ? Math.max(0, base.views - prior.views) /
-      Math.max(1 / 60, (Date.parse(base.captured_at) - Date.parse(prior.captured_at)) / 3600000)
+    ? Math.max(0, comparisonBase.views - prior.views) /
+      Math.max(
+        1 / 60,
+        (Date.parse(comparisonBase.captured_at) - Date.parse(prior.captured_at)) / 3600000,
+      )
     : null;
+  const comparisonRate =
+    Math.max(0, last.views - comparisonBase.views) /
+    Math.max(
+      1 / 60,
+      (Date.parse(last.captured_at) - Date.parse(comparisonBase.captured_at)) / 3600000,
+    );
   const rate = gained / hours;
   return {
     views_gained: gained,
     per_hour: rate,
-    acceleration: previousRate !== null && previousRate > 0 ? (rate / previousRate - 1) * 100 : 0,
+    acceleration:
+      previousRate !== null && previousRate > 0 ? (comparisonRate / previousRate - 1) * 100 : null,
     growth: base.views > 0 ? (gained / base.views) * 100 : null,
     samples: items.length,
   };

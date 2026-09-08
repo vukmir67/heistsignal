@@ -5,7 +5,7 @@ const jar = new Map();
 let checks = 0;
 async function request(
   path,
-  { body, method = body ? 'POST' : 'GET', origin = base, cookies = true } = {},
+  { body, method = body ? 'POST' : 'GET', origin = process.env.SMOKE_ORIGIN || base, cookies = true } = {},
 ) {
   const response = await fetch(base + path, {
     method,

@@ -7,6 +7,7 @@ import {
   clamp,
   titleSimilarity,
   DEFAULT_WEIGHTS,
+  normalizeSnapshots,
 } from './scoring';
 export function analyzeTopic(
   input: {
@@ -26,16 +27,18 @@ export function analyzeTopic(
     .filter(
       (v) => Date.parse(v.published_at) <= now && now - Date.parse(v.published_at) <= 7 * 86400000,
     )
-    .map((v) => ({ ...v, snapshots: v.snapshots.filter((s) => Date.parse(s.captured_at) <= now) }));
+    .map((v) => ({ ...v, snapshots: normalizeSnapshots(v.snapshots, now) }));
   const metrics = videos.map((v) => velocity(v.snapshots, now));
   const recent = videos.filter((v) => now - Date.parse(v.published_at) <= 72 * 3600000);
   const breaks = videos.map((v) =>
     breakout(v.snapshots.at(-1)?.views || 0, v.channel.subscriber_count, v.baseline_views),
   );
   const perHour = metrics.reduce((s, v) => s + v.per_hour, 0);
-  const acceleration = metrics.length
-    ? metrics.reduce((s, v) => s + v.acceleration * v.per_hour, 0) / Math.max(1, perHour)
-    : 0;
+  const accelerating = metrics.filter((v) => v.acceleration !== null);
+  const acceleration = accelerating.length
+    ? accelerating.reduce((s, v) => s + v.acceleration! * Math.max(1, v.per_hour), 0) /
+      accelerating.reduce((s, v) => s + Math.max(1, v.per_hour), 0)
+    : null;
   const saturation = competition({
     videos: recent.length,
     established: new Set(
@@ -62,19 +65,19 @@ export function analyzeTopic(
     {
       velocity: covered
         ? clamp(
-            (Math.log10(1 + perHour) * 19 + Math.max(-30, Math.min(30, acceleration / 8))) *
+            (Math.log10(1 + perHour) * 19 + Math.max(-30, Math.min(30, (acceleration ?? 0) / 8))) *
               freshnessMultiplier,
           )
         : 0,
       breakout: breaks.length ? breaks.reduce((s, b) => s + b.score, 0) / breaks.length : 0,
-      competition: saturation.low_competition,
+      competition: videos.length ? saturation.low_competition : 0,
       freshness: videos.length
         ? videos.reduce(
             (s, v) => s + 100 * Math.exp(-(now - Date.parse(v.published_at)) / (7 * 86400000)),
             0,
           ) / videos.length
         : 0,
-      confidence,
+      confidence: videos.length ? confidence : 0,
     },
     weights,
   );
@@ -107,7 +110,7 @@ export function analyzeTopic(
     updated_at: latest,
     score,
     previous_score: null,
-    momentum: covered ? Math.round(acceleration) : null,
+    momentum: acceleration !== null ? Math.round(acceleration) : null,
     velocity: Math.round(perHour),
     views_gained: metrics.reduce((s, v) => s + v.views_gained, 0),
     competition: saturation.level,
@@ -115,7 +118,7 @@ export function analyzeTopic(
     video_count: recent.length,
     videos,
     history,
-    statistical_confidence: Math.round(confidence),
+    statistical_confidence: videos.length ? Math.round(confidence) : 0,
     observed_coverage: videos.slice(0, 3).map((v) => v.title),
     content_gap: `Consider an evidence-first explainer on ${input.name.toLowerCase()} that separates visible details from unverified claims. Compare this angle with the source videos before deciding it is under-covered.`,
   };

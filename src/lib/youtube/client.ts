@@ -13,7 +13,8 @@ const statistic = z.coerce.number().nonnegative();
 export const YTVideo = z.object({
   id: z.string(),
   snippet,
-  contentDetails: z.object({ duration: z.string() }),
+  // Some returned videos omit duration. Empty means unknown, matching the database convention.
+  contentDetails: z.object({ duration: z.string().optional().default('') }),
   statistics: z.object({
     viewCount: statistic.optional(),
     likeCount: statistic.optional(),
