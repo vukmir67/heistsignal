@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.env*
+!.env.example
+*.tsbuildinfo
+coverage/
+.vercel/
+*.log
+.npm-cache/
+
+.codex/
+.redesign/
+brief-stage/
+scripts-stage/
+*.zip
+.ops/

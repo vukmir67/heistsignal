@@ -1,0 +1,36 @@
+import type { Metadata } from 'next';
+import { Toaster } from 'sonner';
+import './globals.css';
+import './design.css';
+import './marketing.css';
+import './responsive.css';
+import { PageMotion } from '@/components/motion';
+export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
+  title: {
+    default: 'HeistSignal — Find the topic before it blows up.',
+    template: '%s | HeistSignal',
+  },
+  description:
+    'Creator intelligence for GTA VI. Find accelerating YouTube topics, understand breakout videos, and make your next video with evidence.',
+  openGraph: {
+    title: 'HeistSignal — Find the topic before it blows up.',
+    description: 'Find emerging GTA VI topics before they become saturated.',
+    type: 'website',
+  },
+  twitter: { card: 'summary' },
+};
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" data-scroll-behavior="smooth">
+      <body>
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
+        {children}
+        <PageMotion />
+        <Toaster theme="light" richColors position="bottom-right" />
+      </body>
+    </html>
+  );
+}

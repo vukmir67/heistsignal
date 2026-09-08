@@ -1,0 +1,86 @@
+export type Confidence = 'CONFIRMED' | 'ANALYSIS' | 'RUMOR' | 'UNVERIFIED';
+export type Competition = 'LOW' | 'MEDIUM' | 'HIGH';
+export type Plan = 'free' | 'creator' | 'pro' | 'studio';
+export type Weights = {
+  velocity: number;
+  breakout: number;
+  competition: number;
+  freshness: number;
+  confidence: number;
+};
+export type Snapshot = {
+  is_demo?: boolean;
+  views: number;
+  likes: number | null;
+  comments: number | null;
+  captured_at: string;
+};
+export type Channel = {
+  id: string;
+  youtube_channel_id: string;
+  title: string;
+  subscriber_count: number | null;
+  video_count: number;
+  is_demo: boolean;
+  updated_at: string;
+  is_authoritative?: boolean;
+};
+export type Video = {
+  id: string;
+  youtube_video_id: string;
+  channel_id: string;
+  title: string;
+  description: string;
+  published_at: string;
+  thumbnail_url: string | null;
+  duration: string;
+  is_demo: boolean;
+  snapshots: Snapshot[];
+  channel: Channel;
+  topic_slug: string;
+  baseline_views?: number | null;
+};
+export type Score = {
+  total: number;
+  components: Weights;
+  weights: Weights;
+  explanations: Record<keyof Weights, string>;
+};
+export type Topic = {
+  id: string;
+  game_id: string;
+  slug: string;
+  name: string;
+  summary: string;
+  confidence: Confidence;
+  is_demo: boolean;
+  updated_at: string;
+  score: Score;
+  previous_score: number | null;
+  momentum: number | null;
+  velocity: number;
+  views_gained: number;
+  competition: Competition;
+  breakout_count: number;
+  video_count: number;
+  videos: Video[];
+  history: { time: string; velocity: number; views: number; videos: number; score: number }[];
+  statistical_confidence: number;
+  content_gap: string;
+  observed_coverage: string[];
+};
+export type Dataset = {
+  mode: 'demo' | 'live';
+  topics: Topic[];
+  channels: Channel[];
+  updated_at: string | null;
+  error?: string;
+  tracked_channel_ids: string[];
+  watched_topic_ids: string[];
+  plan: Plan;
+  usage: number;
+  generation_limit: number;
+  total_signals: number;
+  email?: string;
+  is_admin: boolean;
+};

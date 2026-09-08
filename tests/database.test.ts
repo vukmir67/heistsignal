@@ -1,0 +1,218 @@
+import { PGlite } from '@electric-sql/pglite';
+import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
+import { readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { beforeAll, afterAll, describe, it, expect } from 'vitest';
+let db: PGlite;
+const user = randomUUID();
+const other = randomUUID();
+beforeAll(async () => {
+  db = new PGlite({ extensions: { pgcrypto } });
+  await db.exec(
+    `create role anon; create role authenticated; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key,email text); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;`,
+  );
+  for (const file of [
+    '202609050001_initial.sql',
+    '202609060002_transactions.sql',
+    '202609060003_checkout_capacity.sql',
+  ])
+    await db.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'));
+  await db.query('insert into auth.users(id,email) values($1,$2),($3,$4)', [
+    user,
+    'one@example.test',
+    other,
+    'two@example.test',
+  ]);
+});
+afterAll(async () => {
+  await db.close();
+});
+describe('PostgreSQL migrations and protected business transactions', () => {
+  it('stabilizes the free daily signal selection atomically', async () => {
+    const ids = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
+    const first = await db.query<{ daily_topics: string[] }>(
+      'select daily_topics($1,current_date,$2,3)',
+      [other, ids],
+    );
+    expect(first.rows[0].daily_topics).toEqual(ids.slice(0, 3));
+    const again = await db.query<{ daily_topics: string[] }>(
+      'select daily_topics($1,current_date,$2,3)',
+      [other, ids.slice().reverse()],
+    );
+    expect(again.rows[0].daily_topics).toEqual(ids.slice(0, 3));
+  });
+  it('commits the generated pack and quota usage in one transaction', async () => {
+    const result = await db.query<{ reserve_generation: string }>(
+      'select reserve_generation($1,$2,now(),3)',
+      [other, randomUUID()],
+    );
+    const id = result.rows[0].reserve_generation;
+    const topic = await db.query<{ id: string }>(
+      "insert into topics(game_id,slug,name) select id,'test-topic','Test topic' from games where slug='gta-vi' returning id",
+    );
+    await db.query('select complete_generation($1,$2,$3,$4,$5,$6,$7)', [
+      id,
+      other,
+      topic.rows[0].id,
+      {},
+      { primary_title: 'Saved' },
+      'test-model',
+      42,
+    ]);
+    expect(
+      (
+        await db.query<{ status: string }>(
+          'select status from generation_reservations where id=$1',
+          [id],
+        )
+      ).rows[0].status,
+    ).toBe('complete');
+    expect(
+      (await db.query('select * from content_generations where user_id=$1', [other])).rows,
+    ).toHaveLength(1);
+    await expect(
+      db.query('select complete_generation($1,$2,$3,$4,$5,$6,$7)', [
+        id,
+        other,
+        topic.rows[0].id,
+        {},
+        {},
+        'test',
+        0,
+      ]),
+    ).rejects.toThrow('not pending');
+  });
+  it('enforces the additional creator-profile allowance', async () => {
+    await db.query('select create_creator_profile($1,$2,2)', [other, 'Second creator']);
+    await expect(
+      db.query('select create_creator_profile($1,$2,2)', [other, 'Third creator']),
+    ).rejects.toThrow('limit reached');
+  });
+  it('creates a profile and free subscription when auth creates a user', async () => {
+    const result = await db.query<{ plan: string }>(
+      'select plan from subscriptions where user_id=$1',
+      [user],
+    );
+    expect(result.rows[0].plan).toBe('free');
+    expect((await db.query('select * from profiles where user_id=$1', [user])).rows).toHaveLength(
+      1,
+    );
+  });
+  it('enables RLS on every application table', async () => {
+    const result = await db.query<{ relname: string }>(
+      'select relname from pg_class join pg_namespace n on n.oid=relnamespace where n.nspname=$1 and relkind=$2 and not relrowsecurity',
+      ['public', 'r'],
+    );
+    expect(result.rows).toEqual([]);
+  });
+  it('reserves quota atomically and rejects duplicate requests', async () => {
+    const request = randomUUID();
+    await db.query("select reserve_generation($1,$2,date_trunc('week',now()),2)", [user, request]);
+    await expect(
+      db.query("select reserve_generation($1,$2,date_trunc('week',now()),2)", [user, request]),
+    ).rejects.toThrow('already submitted');
+    await db.query("select reserve_generation($1,$2,date_trunc('week',now()),2)", [
+      user,
+      randomUUID(),
+    ]);
+    await expect(
+      db.query("select reserve_generation($1,$2,date_trunc('week',now()),2)", [user, randomUUID()]),
+    ).rejects.toThrow('allowance');
+  });
+  it('releases failed reservations without charging allowance', async () => {
+    await db.query("update generation_reservations set status='failed' where user_id=$1", [user]);
+    const result = await db.query("select reserve_generation($1,$2,date_trunc('week',now()),2)", [
+      user,
+      randomUUID(),
+    ]);
+    expect(result.rows).toHaveLength(1);
+  });
+  it('enforces competitor limits without race-prone browser checks', async () => {
+    const c1 = randomUUID(),
+      c2 = randomUUID();
+    await db.query(
+      'insert into channels(id,youtube_channel_id,title) values($1,$2,$3),($4,$5,$6)',
+      [c1, 'UC_test_1', 'Small creator', c2, 'UC_test_2', 'Large creator'],
+    );
+    await db.query('select add_competitor($1,$2,1)', [user, c1]);
+    await db.query('select add_competitor($1,$2,1)', [user, c1]);
+    await expect(db.query('select add_competitor($1,$2,1)', [user, c2])).rejects.toThrow(
+      'limit reached',
+    );
+  });
+  it('does not grant subscribers or admin tables to other users', async () => {
+    await db.exec(
+      'grant usage on schema public,auth to authenticated; grant select on all tables in schema public to authenticated;',
+    );
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [other]);
+    await db.exec('set role authenticated');
+    try {
+      expect((await db.query('select * from tracked_channels')).rows).toHaveLength(0);
+      expect((await db.query('select * from subscriptions')).rows).toHaveLength(1);
+      expect((await db.query('select * from app_config')).rows).toHaveLength(0);
+      await expect(
+        db.query('select reserve_generation($1,$2,now(),9999)', [other, randomUUID()]),
+      ).rejects.toThrow('permission denied');
+    } finally {
+      await db.exec('reset role');
+    }
+  });
+  it('synchronizes signed events idempotently and ignores older status', async () => {
+    const sql = 'select sync_subscription($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)';
+    const args = [
+      'evt_new',
+      'subscription.updated',
+      '2026-09-05T12:00:00Z',
+      user,
+      'ctm_test',
+      'sub_test',
+      'pro',
+      'active',
+      '2030-01-01T00:00:00Z',
+      false,
+    ];
+    expect(
+      (await db.query<{ sync_subscription: boolean }>(sql, args)).rows[0].sync_subscription,
+    ).toBe(true);
+    expect(
+      (await db.query<{ sync_subscription: boolean }>(sql, args)).rows[0].sync_subscription,
+    ).toBe(false);
+    await db.query(sql, [
+      'evt_old',
+      'subscription.updated',
+      '2026-09-04T12:00:00Z',
+      user,
+      'ctm_test',
+      'sub_test',
+      'free',
+      'canceled',
+      null,
+      false,
+    ]);
+    expect(
+      (await db.query<{ plan: string }>('select plan from subscriptions where user_id=$1', [user]))
+        .rows[0].plan,
+    ).toBe('pro');
+  });
+  it('uses real database capacity for founding offers', async () => {
+    await db.exec(
+      `update app_config set value='{"enabled":true,"capacity":1}' where key='founding_offer'`,
+    );
+    await db.query('select reserve_founding($1,$2)', [user, 'pri_founding']);
+    await expect(
+      db.query('select reserve_founding($1,$2)', [other, 'pri_founding']),
+    ).rejects.toThrow('sold out');
+  });
+  it('prevents ordinary users from promoting themselves via billing', async () => {
+    await db.exec('grant update on subscriptions to authenticated; set role authenticated;');
+    try {
+      const result = await db.query(
+        "update subscriptions set plan='studio' where user_id=$1 returning *",
+        [other],
+      );
+      expect(result.rows).toHaveLength(0);
+    } finally {
+      await db.exec('reset role');
+    }
+  });
+});
