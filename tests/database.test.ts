@@ -215,4 +215,56 @@ describe('PostgreSQL migrations and protected business transactions', () => {
       await db.exec('reset role');
     }
   });
+  it('reports missing coverage honestly and excludes synthetic measurements', async () => {
+    const sql = readFileSync(new URL('../scripts/data-quality.sql', import.meta.url), 'utf8');
+    const empty = await db.query<{ report: { history: { latest: string | null; waves: number } } }>(
+      sql,
+    );
+    expect(empty.rows[0].report.history.latest).toBeNull();
+    expect(empty.rows[0].report.history.waves).toBe(0);
+    await db.exec('BEGIN');
+    try {
+      const channel = randomUUID();
+      const measured = randomUUID(),
+        missing = randomUUID(),
+        synthetic = randomUUID();
+      await db.query('insert into channels(id,youtube_channel_id,title) values($1,$2,$3)', [
+        channel,
+        channel,
+        'Quality fixture',
+      ]);
+      for (const [id, demo] of [
+        [measured, false],
+        [missing, false],
+        [synthetic, true],
+      ])
+        await db.query(
+          'insert into videos(id,youtube_video_id,channel_id,title,published_at,is_demo) values($1,$5,$2,$3,now(),$4)',
+          [id, channel, 'Quality fixture', demo, id],
+        );
+      await db.query(
+        "insert into video_snapshots(video_id,views,captured_at) select $1,100,now()-hours*interval '1 hour' from generate_series(2,6,2) hours",
+        [measured],
+      );
+      await db.query(
+        "insert into video_snapshots(video_id,views,captured_at) values($1,100,now()-interval '1 hour')",
+        [synthetic],
+      );
+      const result = await db.query<{
+        report: {
+          history: { waves: number; largest_gap_last_72h: number };
+          recent_video_coverage: { total: number; no_samples: number; three_plus_samples: number };
+        };
+      }>(sql);
+      expect(result.rows[0].report.history.waves).toBe(3);
+      expect(result.rows[0].report.history.largest_gap_last_72h).toBe(2);
+      expect(result.rows[0].report.recent_video_coverage).toMatchObject({
+        total: 2,
+        no_samples: 1,
+        three_plus_samples: 1,
+      });
+    } finally {
+      await db.exec('ROLLBACK');
+    }
+  });
 });

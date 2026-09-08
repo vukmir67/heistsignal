@@ -26,6 +26,7 @@ export async function startLocalServer(env = {}) {
       cwd: fileURLToPath(new URL('../', import.meta.url)),
       env: {
         ...process.env,
+        NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL || `http://127.0.0.1:${port}`,
         ...(process.platform === 'win32'
           ? { NODE_USE_SYSTEM_CA: process.env.NODE_USE_SYSTEM_CA ?? '1' }
           : {}),

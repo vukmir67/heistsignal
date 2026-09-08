@@ -14,6 +14,7 @@
     "test:auth:live": "node tests/live-auth-smoke.mjs --run",
     "test:ops": "node --test tests/operations.test.mjs tests/collection-policy.test.mjs",
     "data:collect": "node scripts/collect-data.mjs",
+    "data:quality": "node scripts/data-quality.mjs",
     "data:refresh": "node scripts/refresh-data.mjs",
     "format": "prettier --write src tests *.ts *.mjs *.json",
     "check": "npm run typecheck && npm run lint && npm test && npm run test:ops"

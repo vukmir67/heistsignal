@@ -4,7 +4,7 @@ The canonical application and Git repository are now `C:\Users\pc\Documents\Chat
 
 ## Validation and CI
 
-Use Node 24. Run `npm ci`, `npm run check`, `npm run build`, then `npm run test:http:auto`. The last command starts and stops an isolated loopback demo server. The GitHub Actions workflow runs these commands once this repository is hosted on GitHub. No remote repository has been created or published.
+Use Node 24. Run `npm ci`, `npm run check`, `npm run build`, then `npm run test:http:auto`. The last command starts and stops an isolated loopback demo server. The private repository is [vukmir67/heistsignal](https://github.com/vukmir67/heistsignal), with GitHub Actions on pushes and pull requests. CI explicitly uses demo mode and a matching canonical origin for its build and HTTP requests; it needs no Development secrets.
 
 On this Windows network, set `$env:NODE_USE_SYSTEM_CA = '1'` in PowerShell before `npm ci`. A fresh lockfile installation succeeded with system certificate trust enabled; TLS verification stays enabled.
 
@@ -32,6 +32,8 @@ Observations are sorted and deduplicated by timestamp; invalid counts and future
 
 Scores remain heuristics, not calibrated forecasts. Mathematical tests and successful collection do not establish predictive value. Review several days of coverage and compare rankings against subsequent measured view growth before claiming calibration. Centralized scan limits still bound coverage.
 
+Run `npm run data:quality` for a read-only aggregate report. It uses a PostgreSQL read-only transaction, verifies TLS and reports collection waves, gaps, recent-video coverage and stale topics without reading account details. On 2026-09-09, four waves span approximately 35 hours, with a nearly 20-hour historical gap. Of 1,312 recent videos, 665 have at least three samples and 647 have one; 313 have not been refreshed in six hours. All 10 topic signals are less than 12 hours old. These are collection-health observations, not a validation of predictive accuracy. Avoid comparing scores across the 2026-09-09 scoring correction as if the formula were unchanged.
+
 ## Registration and remaining email dependency
 
 The callback supports existing PKCE codes and email token hashes. Failure redirects use no-store/no-referrer headers, and login explains unsuccessful confirmations. Real token-to-session verification passed without sending an email. Existing emails still use the current provider template.
@@ -39,5 +41,7 @@ The callback supports existing PKCE codes and email token hashes. Failure redire
 `supabase/templates/confirmation.html` is ready to install once custom SMTP is configured. It follows the [Supabase server-side email template guidance](https://supabase.com/docs/guides/auth/auth-email-templates). Recovery tokens are not accepted by the signup callback.
 
 Direct dashboard inspection confirmed that custom SMTP is disabled and editing email templates requires custom SMTP. The prepared template has **not** been applied remotely. External-recipient delivery is **not** verified. Complete this with an owned/verified sender domain, SMTP credentials, a permitted sender, matching Site URL/callback configuration and a real registration-email delivery test. Keep email confirmation enabled. This remains the blocker to public onboarding.
+
+On 2026-09-09 the user confirmed they do not own a domain. No domain purchase, SMTP activation or email sending has been performed.
 
 OpenAI, Paddle, Resend welcome email and public deployment remain deferred. No paid service was enabled. The application is not yet production-ready.
