@@ -5,6 +5,7 @@ import { AppError } from '@/lib/auth';
 import { isDemo } from '@/lib/env';
 import { clusterVideos } from './cluster-videos';
 import { recalculate } from './recalculate';
+import { selectCollectionIds } from './selection';
 import type { DbChannel, DbVideo } from '@/types/database';
 export async function ingest(kind: 'discovery' | 'snapshots' = 'discovery') {
   if (isDemo()) throw new AppError('Live ingestion is disabled in demo mode.', 409);
@@ -92,10 +93,13 @@ export async function ingest(kind: 'discovery' | 'snapshots' = 'discovery') {
           .eq('is_demo', false)
           .gte('published_at', new Date(Date.now() - 7 * 86400000).toISOString())
           .order('updated_at')
+          .order('id')
           .limit(750),
       ) || [];
-    existing.forEach((v) => ids.add(v.youtube_video_id));
-    const allIds = [...ids].slice(0, 1000);
+    const allIds = selectCollectionIds(
+      existing.map((v) => v.youtube_video_id),
+      ids,
+    );
     const videos = await yt.videos(allIds);
     // Deleted or unavailable videos must not continue influencing cached analytics.
     const returnedIds = new Set(videos.map((v) => v.id));

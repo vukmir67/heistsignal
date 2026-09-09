@@ -19,6 +19,7 @@ Fresh validation on 2026-09-09: 68 domain/database/feature tests, 12 operational
 - Discovery is due after six hours without successful discovery. Otherwise collect snapshots.
 - Recent attempts are skipped for 110 minutes, allowing tolerance for a two-hour scheduler cadence. Active jobs are not duplicated. Failed or uncertain requests are not automatically retried in the same run.
 - AI clustering is explicitly disabled in the child server. Existing daily search limits and provider quotas apply.
+- Each batch prioritizes up to 750 existing videos with the oldest refresh timestamps, then fills remaining slots with discovery results, deduplicated and capped at 1,000. Discovery cannot displace those overdue sources. Equal timestamps use the database ID as a stable tie-breaker. This improves rotation but does not guarantee full coverage when the computer is offline or the tracked set exceeds batch capacity.
 - Output contains only status, timestamps and validated numeric summaries; no tokens or provider payloads.
 - `npm run data:collect -- --status` reads scheduling state without collection.
 - The Codex heartbeat runs every two hours and stays quiet on normal results. It reports failure, stale/empty data and recovery. It depends on the computer and Codex being available; this is not an always-on hosted scheduler.
