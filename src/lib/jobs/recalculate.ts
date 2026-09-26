@@ -14,7 +14,7 @@ export async function recalculate() {
   opportunityScore(DEFAULT_WEIGHTS, weights);
   const topics = checked(await db.from('topics').select('*').eq('is_demo', false)) || [];
   const records: import('@/types/database').DbVideo[] = [];
-  for (let offset = 0; offset < 2000; offset += 1000) {
+  for (let offset = 0; ; offset += 1000) {
     const page =
       checked(
         await db
@@ -23,6 +23,7 @@ export async function recalculate() {
           .eq('is_demo', false)
           .gte('published_at', new Date(now - 29 * 86400000).toISOString())
           .order('published_at', { ascending: false })
+          .order('id')
           .range(offset, offset + 999),
       ) || [];
     records.push(...page);
@@ -75,7 +76,7 @@ export async function recalculate() {
     }
   }
   const links: { topic_id: string; video_id: string }[] = [];
-  for (let offset = 0; offset < 10000; offset += 1000) {
+  for (let offset = 0; ; offset += 1000) {
     const page =
       checked(
         await db

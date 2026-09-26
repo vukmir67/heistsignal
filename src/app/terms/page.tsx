@@ -29,7 +29,7 @@ export default function Terms() {
       <p>
         Do not attempt to bypass access limits, extract secrets, interfere with the service, or use
         the product to violate another person’s rights. YouTube data is provided through the
-        official API and remains subject to{' '}
+        official API. By using HeistSignal, you also agree to be bound by{' '}
         <a href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer">
           YouTube’s Terms of Service
         </a>

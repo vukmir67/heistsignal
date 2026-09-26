@@ -29,7 +29,7 @@ export const POST = route(async (req) => {
           email: input.email,
           password: input.password,
           options: {
-            emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin}/auth/callback`,
+            emailRedirectTo: `${process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin}/auth/callback`,
           },
         });
   if (error)

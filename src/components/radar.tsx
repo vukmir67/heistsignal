@@ -359,7 +359,11 @@ export function RadarView({ data, overview = false }: { data: Dataset; overview?
             <div className="chart-legend">
               {data.topics.slice(0, 3).map((t, i) => (
                 <span key={t.id}>
-                  <i style={{ background: ['#c95231', '#4b7769', '#687791'][i] }} />
+                  <i
+                    style={{
+                      background: ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)'][i],
+                    }}
+                  />
                   {t.name}
                 </span>
               ))}

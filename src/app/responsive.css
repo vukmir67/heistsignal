@@ -133,7 +133,7 @@
     font-size: 34px;
   }
   .heading-meta {
-    font-size: 10px;
+    font-size: 11px;
   }
   .page-heading h1 {
     font-size: 32px;
@@ -203,12 +203,12 @@
     right: 0;
     top: 35px;
     width: 170px;
-    background: white;
+    background: var(--surface);
     padding: 12px;
     border: 1px solid var(--border);
     border-radius: 10px;
     z-index: 20;
-    box-shadow: 0 15px 30px #0001;
+    box-shadow: 0 15px 30px #000000;
     display: flex;
     flex-direction: column;
     gap: 0;
@@ -242,7 +242,7 @@
     min-height: 44px;
   }
   .hero-footnote {
-    font-size: 10px;
+    font-size: 11px;
   }
   .signal-sculpture {
     height: 330px;
@@ -259,12 +259,12 @@
   .coordinate-top {
     top: 8px;
     left: 8%;
-    font-size: 8px;
+    font-size: 11px;
   }
   .coordinate-bottom {
     bottom: 24px;
     right: 3%;
-    font-size: 8px;
+    font-size: 11px;
   }
   .motion-toggle {
     right: 3%;
@@ -285,7 +285,7 @@
   .hero-bottom {
     margin-top: 22px;
     padding: 18px 0;
-    font-size: 8px;
+    font-size: 11px;
     gap: 15px;
   }
   .hero-bottom > span:first-child {
@@ -293,7 +293,7 @@
     line-height: 1.8;
   }
   .hero-bottom > span:nth-child(2) {
-    font-size: 9px;
+    font-size: 11px;
     gap: 10px;
   }
   .hero-bottom > a {
@@ -328,7 +328,7 @@
     margin-top: 18px;
   }
   .section-kicker {
-    font-size: 9px;
+    font-size: 11px;
   }
   .product-section {
     padding: 60px 24px 40px;
@@ -356,12 +356,12 @@
   }
   .sample-topline {
     padding: 16px;
-    font-size: 10px;
+    font-size: 11px;
     gap: 12px;
     align-items: flex-start;
   }
   .sample-label {
-    font-size: 8px;
+    font-size: 11px;
     max-width: 100px;
     line-height: 1.6;
   }
@@ -384,7 +384,7 @@
     font-size: 11px;
   }
   .sample-topic small {
-    font-size: 9px;
+    font-size: 11px;
     max-width: 140px;
     line-height: 1.6;
   }
@@ -395,14 +395,14 @@
     font-size: 23px;
   }
   .sample-score small {
-    font-size: 9px;
+    font-size: 11px;
   }
   .sample-topic > svg:last-child {
     width: 13px;
   }
   .sample-bottom {
     padding: 20px 16px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .sample-bottom > span {
     display: none;
@@ -412,7 +412,7 @@
   }
   .product-footnotes {
     gap: 14px;
-    font-size: 9px;
+    font-size: 11px;
     margin-top: 24px;
   }
   .product-footnotes > span {
@@ -454,15 +454,15 @@
     font-size: 42px;
   }
   .price span {
-    font-size: 10px;
+    font-size: 11px;
     display: block;
     margin: 4px 0 0;
   }
   .plan-note {
-    font-size: 8px;
+    font-size: 11px;
   }
   .price-card .btn {
-    font-size: 10px;
+    font-size: 11px;
     padding-inline: 10px;
     gap: 6px;
   }
@@ -470,7 +470,7 @@
     width: 13px;
   }
   .pricing-footnote {
-    font-size: 10px;
+    font-size: 11px;
     gap: 10px;
   }
   .faq-section {
@@ -521,7 +521,7 @@
   }
   .footer-top nav {
     gap: 18px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .footer-bottom {
     flex-direction: column;
@@ -581,12 +581,12 @@
     gap: 12px;
   }
   .topbar .btn {
-    font-size: 10px;
+    font-size: 11px;
     min-height: 33px;
     padding: 9px 11px;
   }
   .workspace-mode {
-    font-size: 9px;
+    font-size: 11px;
   }
   .app-content {
     padding: 29px 20px;
@@ -599,7 +599,7 @@
     font-size: 30px;
   }
   .page-heading .eyebrow {
-    font-size: 9px;
+    font-size: 11px;
     margin-bottom: 11px;
   }
   .page-heading p {
@@ -622,7 +622,7 @@
     padding: 14px 10px;
   }
   .stat-card > span {
-    font-size: 10px;
+    font-size: 11px;
     gap: 0;
   }
   .stat-card > span svg {
@@ -636,7 +636,7 @@
   }
   .stat-card > div small {
     display: block;
-    font-size: 9px;
+    font-size: 11px;
     letter-spacing: 0;
     margin-top: 8px;
   }
@@ -654,7 +654,7 @@
     font-size: 11px;
   }
   .radar-panel .text-link {
-    font-size: 10px;
+    font-size: 11px;
     white-space: nowrap;
   }
   .radar-toolbar {
@@ -690,7 +690,7 @@
     font-size: 11px;
   }
   .data-table th {
-    font-size: 9px;
+    font-size: 11px;
     padding-inline: 12px;
   }
   .data-table td:first-child,
@@ -704,14 +704,14 @@
     font-size: 12px;
   }
   .topic-name small {
-    font-size: 10px;
+    font-size: 11px;
     max-width: 195px;
   }
   .data-table {
     min-width: 650px;
   }
   .table-footer {
-    font-size: 10px;
+    font-size: 11px;
     align-items: center;
     padding: 15px 0;
   }
@@ -720,7 +720,7 @@
     line-height: 1.65;
   }
   .table-footer .btn {
-    font-size: 10px;
+    font-size: 11px;
     padding-inline: 8px;
   }
   .quick-grid {
@@ -738,25 +738,25 @@
     padding: 15px 20px;
   }
   .app-footer .disclaimer {
-    font-size: 10px;
+    font-size: 11px;
   }
   .activity-disclosure > summary {
     font-size: 12px;
   }
   .activity-disclosure > summary > span:last-child {
-    font-size: 10px;
+    font-size: 11px;
   }
   .demo-banner {
     padding: 10px 20px;
-    font-size: 10px;
+    font-size: 11px;
     align-items: flex-start;
   }
   .demo-banner > span {
-    font-size: 10px;
+    font-size: 11px;
     line-height: 1.6;
   }
   .demo-banner strong {
-    font-size: 10px;
+    font-size: 11px;
   }
   .settings-grid .panel {
     padding: 22px;
@@ -776,7 +776,7 @@
     border-radius: 0;
     padding: 23px 25px;
     gap: 0;
-    background: #f0f3e9;
+    background: var(--raised);
   }
   .auth-story > div {
     display: none;
@@ -816,7 +816,7 @@
     gap: 15px;
   }
   .quiet-link {
-    font-size: 10px;
+    font-size: 11px;
     gap: 6px;
   }
   .editorial-hero {
@@ -907,7 +907,7 @@
   }
   .topic-name small {
     max-width: none;
-    font-size: 9px;
+    font-size: 11px;
   }
   .additional-evidence > summary {
     padding: 20px;

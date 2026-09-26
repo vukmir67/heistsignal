@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     destination = '/login?error=confirmation';
   }
   const response = NextResponse.redirect(
-    new URL(destination, process.env.NEXT_PUBLIC_APP_URL || url.origin),
+    new URL(destination, process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_APP_URL || url.origin),
   );
   response.headers.set('Cache-Control', 'no-store');
   response.headers.set('Referrer-Policy', 'no-referrer');

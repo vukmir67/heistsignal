@@ -187,10 +187,18 @@ export function Shell({
           </div>
         )}
         <main id="main-content" className="app-content">
+          <p className="disclaimer">
+            Scores, growth rates and topic labels are HeistSignal estimates calculated from a
+            limited sample of public YouTube data. They are not metrics supplied or endorsed by
+            YouTube and do not guarantee future views or earnings.
+          </p>
           {children}
         </main>
         <footer className="app-footer">
           <Disclaimer />
+          <p>
+            <Link href="/privacy">Privacy</Link> · <Link href="/terms">Terms</Link>
+          </p>
         </footer>
       </div>
     </div>

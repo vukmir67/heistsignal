@@ -15,7 +15,8 @@ export async function jsonBody(request: Request) {
 }
 export function assertOrigin(request: Request) {
   const origin = request.headers.get('origin');
-  const expected = new URL(process.env.NEXT_PUBLIC_APP_URL || request.url).origin;
+  const expected = new URL(process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_APP_URL || request.url)
+    .origin;
   const host = request.headers.get('host') || '';
   const localOrigin =
     process.env.NODE_ENV !== 'production' && /^(127\.0\.0\.1|localhost)(:\d+)?$/.test(host)

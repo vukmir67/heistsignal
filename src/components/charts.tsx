@@ -12,7 +12,13 @@ import {
 } from 'recharts';
 import type { Topic } from '@/types/domain';
 import { compact } from '@/lib/utils';
-export function Sparkline({ data, color = '#c95231' }: { data: Topic['history']; color?: string }) {
+export function Sparkline({
+  data,
+  color = 'var(--chart-1)',
+}: {
+  data: Topic['history'];
+  color?: string;
+}) {
   return (
     <svg
       className="sparkline"
@@ -43,7 +49,7 @@ export function MomentumChart({
   topics: Topic[];
   kind?: 'velocity' | 'views' | 'videos';
 }) {
-  const colors = ['#c95231', '#4b7769', '#687791'];
+  const colors = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)'];
   const data = (topics[0]?.history || []).map((point, i) => ({
     time: point.time,
     ...Object.fromEntries(topics.slice(0, 3).map((t) => [t.name, t.history[i]?.[kind] || 0])),
@@ -53,7 +59,7 @@ export function MomentumChart({
       <ResponsiveContainer width="100%" height="100%" minWidth={1} minHeight={1}>
         {kind === 'videos' ? (
           <BarChart data={data}>
-            <CartesianGrid vertical={false} stroke="#e9e9e3" strokeDasharray="3 4" />
+            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4" />
             <XAxis
               dataKey="time"
               tickFormatter={(v) =>
@@ -65,23 +71,28 @@ export function MomentumChart({
               }
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#747770', fontSize: 12 }}
+              tick={{ fill: 'var(--muted)', fontSize: 12 }}
             />
             <YAxis
-              tick={{ fill: '#747770', fontSize: 12 }}
+              tick={{ fill: 'var(--muted)', fontSize: 12 }}
               axisLine={false}
               tickLine={false}
               width={42}
             />
             <Tooltip
               contentStyle={{
-                background: '#ffffff',
-                border: '1px solid #e4e5de',
+                background: 'var(--raised)',
+                border: '1px solid var(--border)',
                 borderRadius: 8,
-                color: '#252720',
+                color: 'var(--text)',
               }}
             />
-            <Bar dataKey={topics[0]?.name || ''} fill={colors[0]} radius={[3, 3, 0, 0]} />
+            <Bar
+              isAnimationActive={false}
+              dataKey={topics[0]?.name || ''}
+              fill={colors[0]}
+              radius={[3, 3, 0, 0]}
+            />
           </BarChart>
         ) : (
           <AreaChart data={data} margin={{ top: 12, right: 8, left: 0, bottom: 0 }}>
@@ -93,7 +104,7 @@ export function MomentumChart({
                 </linearGradient>
               ))}
             </defs>
-            <CartesianGrid vertical={false} stroke="#e9e9e3" strokeDasharray="3 4" />
+            <CartesianGrid vertical={false} stroke="var(--border)" strokeDasharray="3 4" />
             <XAxis
               dataKey="time"
               minTickGap={35}
@@ -106,14 +117,14 @@ export function MomentumChart({
               }
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#747770', fontSize: 12 }}
+              tick={{ fill: 'var(--muted)', fontSize: 12 }}
               dy={8}
             />
             <YAxis
               tickFormatter={compact}
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#747770', fontSize: 12 }}
+              tick={{ fill: 'var(--muted)', fontSize: 12 }}
               width={43}
             />
             <Tooltip
@@ -122,10 +133,10 @@ export function MomentumChart({
               }
               formatter={(v) => compact(Number(v))}
               contentStyle={{
-                background: '#ffffff',
-                border: '1px solid #e4e5de',
+                background: 'var(--raised)',
+                border: '1px solid var(--border)',
                 borderRadius: 8,
-                color: '#252720',
+                color: 'var(--text)',
               }}
             />
             {topics.slice(0, 3).map((t, i) => (

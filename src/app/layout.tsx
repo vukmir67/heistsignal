@@ -4,6 +4,7 @@ import './globals.css';
 import './design.css';
 import './marketing.css';
 import './responsive.css';
+import './cinematic.css';
 import { PageMotion } from '@/components/motion';
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         {children}
         <PageMotion />
-        <Toaster theme="light" richColors position="bottom-right" />
+        <Toaster theme="dark" richColors position="bottom-right" />
       </body>
     </html>
   );

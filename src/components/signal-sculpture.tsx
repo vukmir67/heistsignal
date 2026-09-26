@@ -7,21 +7,32 @@ export function SignalSculpture({ compact = false }: { compact?: boolean }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    let visible = false;
+    const updateRunning = () => {
+      el.dataset.running = String(visible && !document.hidden);
+    };
     const observer = new IntersectionObserver(([entry]) => {
-      el.dataset.running = String(entry.isIntersecting);
+      visible = entry.isIntersecting;
+      updateRunning();
     });
     observer.observe(el);
-    return () => observer.disconnect();
+    document.addEventListener('visibilitychange', updateRunning);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', updateRunning);
+    };
   }, []);
   return (
     <div
       ref={ref}
       className={`signal-sculpture ${compact ? 'sculpture-compact' : ''}`}
       data-paused={paused}
+      data-running="false"
       onPointerMove={(event) => {
         if (
           event.pointerType !== 'mouse' ||
           paused ||
+          window.matchMedia('(max-width: 760px), (hover: none)').matches ||
           window.matchMedia('(prefers-reduced-motion: reduce)').matches
         )
           return;

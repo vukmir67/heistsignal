@@ -13,37 +13,62 @@ export default function Home() {
       <MarketingHeader />
       <main id="main-content">
         <section className="editorial-hero">
-          <div className="hero-copy" data-reveal>
+          <div className="hero-copy">
             <div className="section-kicker">
-              <span /> For the GTA VI creator.
+              <span /> INDEPENDENT CREATOR INTELLIGENCE
             </div>
             <h1>
-              Less noise.
+              Find your
               <br />
-              More <em>signal.</em>
+              next <em>signal.</em>
             </h1>
             <p>
-              Know what’s moving. Find your angle.
-              <br />
-              Make your next video with a little more clarity.
+              Creator intelligence for GTA VI. Track emerging topics, inspect the evidence, and find
+              an angle worth making.
             </p>
             <div className="hero-ctas">
               <Button asChild>
                 <Link href="/signup">
-                  Find your next idea <ArrowUpRight size={18} />
+                  Find your first signal <ArrowUpRight size={18} />
                 </Link>
               </Button>
               <a href="#signals" className="quiet-link">
-                Take a closer look <ArrowRight size={16} />
+                Explore the radar <ArrowRight size={16} />
               </a>
             </div>
             <span className="hero-footnote">
               Start free. No credit card. No channel connection.
             </span>
           </div>
-          <SignalSculpture />
+          <div className="hero-instrument">
+            <div className="instrument-heading">
+              <span>
+                <i /> THE SIGNAL ENGINE
+              </span>
+              <span>GTA VI / YOUTUBE</span>
+            </div>
+            <SignalSculpture />
+            <Link href="/radar" className="hero-signal-card">
+              <div className="hero-signal-label">
+                <span>SIGNAL SPOTLIGHT</span>
+                <span>DEMO · NOT LIVE</span>
+              </div>
+              <div className="hero-signal-body">
+                <div>
+                  <strong>{topics[0].name}</strong>
+                  <small>Illustrative opportunity · synthetic data</small>
+                </div>
+                <Sparkline data={topics[0].history} />
+                <span className="hero-signal-score">
+                  {topics[0].score.total}
+                  <small>/100</small>
+                </span>
+                <ArrowUpRight size={17} />
+              </div>
+            </Link>
+          </div>
           <div className="hero-bottom">
-            <span>THE RESEARCH SPACE FOR YOUR NEXT VIDEO</span>
+            <span>RESEARCH FIRST. CREATE WITH CONVICTION.</span>
             <span>
               GTA VI <span className="small-cross">✳</span> YOUTUBE
             </span>
@@ -209,7 +234,7 @@ export default function Home() {
         </section>
         <section className="editorial-section pricing-section" id="pricing">
           <div className="centered-intro" data-reveal>
-            <span className="section-kicker">A little clarity. At every stage.</span>
+            <span className="section-kicker">RESEARCH THAT GROWS WITH YOU</span>
             <h2>
               Start small.<em> Go deeper.</em>
             </h2>

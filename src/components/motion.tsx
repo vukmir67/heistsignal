@@ -4,7 +4,8 @@ import { usePathname } from 'next/navigation';
 export function PageMotion() {
   const pathname = usePathname();
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const items = document.querySelectorAll('[data-reveal]');
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries)
@@ -15,13 +16,28 @@ export function PageMotion() {
       },
       { threshold: 0.08 },
     );
-    const items = document.querySelectorAll('[data-reveal]');
-    items.forEach((item) => {
-      item.setAttribute('data-motion', 'ready');
-      observer.observe(item);
-    });
+    const updateMotion = () => {
+      observer.disconnect();
+      items.forEach((item) => {
+        if (preference.matches) {
+          item.removeAttribute('data-motion');
+        } else {
+          item.setAttribute('data-motion', 'ready');
+          observer.observe(item);
+        }
+      });
+    };
+    const revealFocusedContent = (event: FocusEvent) => {
+      if (!(event.target instanceof Element)) return;
+      event.target.closest('[data-reveal]')?.setAttribute('data-visible', 'true');
+    };
+    updateMotion();
+    preference.addEventListener('change', updateMotion);
+    document.addEventListener('focusin', revealFocusedContent);
     return () => {
       observer.disconnect();
+      preference.removeEventListener('change', updateMotion);
+      document.removeEventListener('focusin', revealFocusedContent);
       items.forEach((item) => item.removeAttribute('data-motion'));
     };
   }, [pathname]);

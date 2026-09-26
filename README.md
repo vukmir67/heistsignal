@@ -24,13 +24,16 @@ No external keys are required to explore the demo. All synthetic topic/video/cha
 
 ## UI redesign — September 2026
 
-Light backgrounds, dark typography and orange accents now unify the landing, public `/pricing`, authentication and workspace screens. Dashboard and mobile tables prioritize core research, with supporting charts and sources in expandable sections.
+The frontend uses a graphite dark theme with restrained green signal accents, readable typography and shared surface/status tokens. The landing page includes a clearly labeled synthetic signal preview. Pricing, authentication, legal pages and the workspace use the same visual system.
 
-The CSS 3D signal sculpture supports mouse response, scroll animations, pause/play and reduced motion. Marketing examples are labeled synthetic demo data; live workspaces never substitute fabricated scores.
+The lightweight CSS 3D signal sculpture supports mouse response and pause/play; it pauses offscreen and when the document is hidden. Touch/mobile and reduced-motion users receive a static scene. Page reveals respond to changes in the reduced-motion preference and make keyboard-focused content visible. No animation or 3D dependencies were added; the preferred stack in AGENTS.md remains a future option when explicitly requested.
 
-Primary styling lives in `src/app/design.css`, `marketing.css`, and `responsive.css`, alongside `globals.css`. Shared components include `marketing-layout`, `pricing-cards`, `signal-sculpture`, `motion`, `shell`, and `dashboard-research`.
+Shared tokens live in `src/app/globals.css`. Layout and responsive styles live in `design.css`, `marketing.css` and `responsive.css`; `cinematic.css` defines the dark visual direction and its responsive refinements. Reusable components include `marketing-layout`, `pricing-cards`, `signal-sculpture`, `motion`, `shell` and `dashboard-research`. Chart and legend colors share CSS tokens.
 
-Original UI backup: `C:\Users\pc\Documents\ChatGPT\Heistsignal\heistsignal-ui-before.zip`. The `.redesign/src` copy in that workspace is outdated; never overwrite the active source with it. Further visual changes await user feedback.
+The redesign changes presentation and motion behavior. Existing APIs, authentication, routes, product logic and live/demo distinctions are preserved. The redesign was published to https://heistsignal.online on September 16 after isolated demo checks and a production build. Public page, mobile and anonymous access checks passed; live provider transactions were not retested. Release and rollback details are in `docs/OPERATIONS.md`.
+
+Original UI backup: `heistsignal-ui-before.zip`. The `.redesign/src` copy is outdated; never overwrite the active source with it.
+
 ## What is connected
 
 - Marketing, public pricing, login/signup, onboarding, dashboard, radar, topic analysis, Content Studio, competitors, watchlist, settings, billing, and protected admin routes.

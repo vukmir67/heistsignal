@@ -15,6 +15,7 @@ beforeAll(async () => {
     '202609050001_initial.sql',
     '202609060002_transactions.sql',
     '202609060003_checkout_capacity.sql',
+    '202609090004_embedded_retention.sql',
   ])
     await db.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'));
   await db.query('insert into auth.users(id,email) values($1,$2),($3,$4)', [
@@ -28,6 +29,76 @@ afterAll(async () => {
   await db.close();
 });
 describe('PostgreSQL migrations and protected business transactions', () => {
+  it('expires copied source timestamps, not the publication date or wrapper creation date', async () => {
+    const old = new Date(Date.now() - 31 * 86400000).toISOString();
+    const fresh = new Date().toISOString();
+    for (const [payload, expected] of [
+      [{ videos: [{ snapshots: [{ captured_at: old }] }] }, true],
+      [{ videos: [{ channel: { updated_at: old } }] }, true],
+      [{ published_at: old, sources: [{ statistics: { captured_at: fresh } }] }, false],
+      [{ updated_at: 'invalid' }, true],
+      [{ updated_at: null }, true],
+    ] as const) {
+      const result = await db.query<{ expired: boolean }>(
+        "select expired_source_copy($1::jsonb, now()-interval '29 days') as expired",
+        [JSON.stringify(payload)],
+      );
+      expect(result.rows[0].expired).toBe(expected);
+    }
+    await db.exec('BEGIN');
+    try {
+      const ids = [randomUUID(), randomUUID()];
+      for (const [index, captured_at] of [old, fresh].entries()) {
+        await db.query(
+          "insert into content_generations(id,user_id,input_context,output,model) values($1,$2,$3,'{}','test')",
+          [ids[index], user, JSON.stringify({ sources: [{ statistics: { captured_at } }] })],
+        );
+      }
+      await db.exec('select retain_youtube_data()');
+      expect(
+        (await db.query('select id from content_generations where id=any($1::uuid[])', [ids])).rows,
+      ).toEqual([{ id: ids[1] }]);
+    } finally {
+      await db.exec('ROLLBACK');
+    }
+  });
+  it('retention removes expired observations without deleting fresh sources or account data', async () => {
+    await db.exec('BEGIN');
+    try {
+      const channel = randomUUID(),
+        video = randomUUID();
+      await db.query(
+        'insert into channels(id,youtube_channel_id,title) values($1::uuid,$1::text,$2)',
+        [channel, 'Retention fixture'],
+      );
+      await db.query(
+        'insert into videos(id,youtube_video_id,channel_id,title,published_at) values($1::uuid,$1::text,$2,$3,now())',
+        [video, channel, 'Retention fixture'],
+      );
+      await db.query(
+        "insert into video_snapshots(video_id,views,captured_at) values($1,10,now()-interval '30 days'),($1,20,now()-interval '28 days')",
+        [video],
+      );
+      await db.exec('select retain_youtube_data()');
+      expect(
+        (await db.query('select views from video_snapshots where video_id=$1', [video])).rows,
+      ).toEqual([{ views: 20 }]);
+      expect((await db.query('select id from videos where id=$1', [video])).rows).toHaveLength(1);
+      expect((await db.query('select id from users where id=$1', [user])).rows).toHaveLength(1);
+    } finally {
+      await db.exec('ROLLBACK');
+    }
+  });
+  it('ordinary users cannot trigger data retention', async () => {
+    await db.exec('set role authenticated');
+    try {
+      await expect(db.exec('select public.retain_youtube_data()')).rejects.toThrow(
+        /permission denied/,
+      );
+    } finally {
+      await db.exec('reset role');
+    }
+  });
   it('stabilizes the free daily signal selection atomically', async () => {
     const ids = [randomUUID(), randomUUID(), randomUUID(), randomUUID()];
     const first = await db.query<{ daily_topics: string[] }>(

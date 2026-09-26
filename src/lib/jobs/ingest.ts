@@ -5,7 +5,7 @@ import { AppError } from '@/lib/auth';
 import { isDemo } from '@/lib/env';
 import { clusterVideos } from './cluster-videos';
 import { recalculate } from './recalculate';
-import { selectCollectionIds } from './selection';
+import { collectionCapacity, collectionPages, selectCollectionIds } from './selection';
 import type { DbChannel, DbVideo } from '@/types/database';
 export async function ingest(kind: 'discovery' | 'snapshots' = 'discovery') {
   if (isDemo()) throw new AppError('Live ingestion is disabled in demo mode.', 409);
@@ -27,7 +27,7 @@ export async function ingest(kind: 'discovery' | 'snapshots' = 'discovery') {
       checked(
         await db
           .from('job_runs')
-          .select('search_calls')
+          .select('search_calls,read_calls')
           .gte('started_at', new Date(Date.now() - 24 * 3600000).toISOString()),
       ) || [];
     const budget = Math.max(
@@ -35,6 +35,11 @@ export async function ingest(kind: 'discovery' | 'snapshots' = 'discovery') {
       Number(process.env.YOUTUBE_DAILY_SEARCH_LIMIT || 90) -
         usage.reduce((s, j) => s + j.search_calls, 0),
     );
+    // Keep collector reads under 900 per rolling day, leaving room even under
+    // the legacy shared 10,000-unit quota with 90 searches costing 100 each.
+    const readBudget = Math.max(0, 900 - usage.reduce((sum, j) => sum + j.read_calls, 0));
+    const capacity = collectionCapacity(readBudget);
+    if (!capacity) throw new AppError('YouTube read budget exhausted for collection.', 429);
     const yt = new YoutubeClient(Math.min(20, budget), async () => {
       checked(
         await db
@@ -85,20 +90,24 @@ export async function ingest(kind: 'discovery' | 'snapshots' = 'discovery') {
           (await yt.search('gta 6', c.youtube_channel_id)).forEach((id) => ids.add(id));
       }
     }
-    const existing =
-      checked(
-        await db
-          .from('videos')
-          .select('youtube_video_id')
-          .eq('is_demo', false)
-          .gte('published_at', new Date(Date.now() - 7 * 86400000).toISOString())
-          .order('updated_at')
-          .order('id')
-          .limit(750),
-      ) || [];
+    const existing = await collectionPages(
+      kind === 'discovery' ? capacity - Math.min(250, Math.floor(capacity / 4)) : capacity,
+      async (from, to) =>
+        checked(
+          await db
+            .from('videos')
+            .select('youtube_video_id')
+            .eq('is_demo', false)
+            .gte('published_at', new Date(Date.now() - 7 * 86400000).toISOString())
+            .order('updated_at')
+            .order('id')
+            .range(from, to),
+        ) || [],
+    );
     const allIds = selectCollectionIds(
       existing.map((v) => v.youtube_video_id),
       ids,
+      capacity,
     );
     const videos = await yt.videos(allIds);
     // Deleted or unavailable videos must not continue influencing cached analytics.
@@ -212,6 +221,8 @@ export async function ingest(kind: 'discovery' | 'snapshots' = 'discovery') {
             ...result,
             discovered: videoRows.length,
             snapshot_count: snapshots.length,
+            selected_count: allIds.length,
+            collection_capacity: capacity,
             kind,
           },
         })

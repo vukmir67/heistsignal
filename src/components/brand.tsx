@@ -5,7 +5,7 @@ export function Mark() {
       <rect width="32" height="32" rx="10" fill="currentColor" />
       <path
         d="M8 8v16M24 8v16M8 16h6l3-6v12l3-6h4"
-        stroke="#faf9f5"
+        stroke="var(--bg)"
         strokeWidth="2.4"
         strokeLinecap="round"
         strokeLinejoin="round"

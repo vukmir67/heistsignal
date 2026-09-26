@@ -27,10 +27,16 @@ export default function Privacy() {
       <h2>Retention and control</h2>
       <p>
         Source snapshots, derived signal records, and source-grounded content generations are
-        retained for up to 29 days by the scheduled retention job. Account and billing records
-        remain for the duration of the service relationship and any required recordkeeping. You can
-        remove tracked topics and competitors in your workspace. Contact the workspace operator for
-        account access, export, or deletion requests.
+        scheduled for deletion once they are older than 29 days, with independent hourly database
+        cleanup. This keeps the normal retention window below 30 days while the database is
+        operational. Account and billing records remain for the duration of the service relationship
+        and any required recordkeeping. You can remove tracked topics and competitors in your
+        workspace. Contact the workspace operator for account access, export, or deletion requests.
+      </p>
+      <p>
+        Requests to delete stored YouTube-related user data are handled as soon as possible and
+        within seven calendar days. Removing data from HeistSignal does not delete anything on
+        YouTube. Use YouTube directly to manage or delete your original content.
       </p>
       <h2>Third-party policies</h2>
       <p>

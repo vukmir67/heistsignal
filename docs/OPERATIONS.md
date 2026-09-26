@@ -1,4 +1,52 @@
-# Current operating state — 2026-09-09
+# Current operating state — 2026-09-26
+
+## User-flow and collection check — September 26
+
+The owner previously confirmed delivery of the new-account confirmation email and successful entry through its confirmation link. This is user-reported end-to-end verification; the earlier pending-delivery notes below describe historical setup.
+
+Today's signed-in browser check verified dashboard, radar, saved ideas and settings navigation on the live Free account. Saved ideas correctly shows the Creator-plan requirement. The dashboard/radar show no eligible signals, rather than substituting demo data. Populated filtering, topic saving and a fresh onboarding submission were not verified in this check.
+
+The initial read-only quality report showed the last collection on September 10 and all ten stored signals stale. The existing `heistsignal-prikupljanje-podataka` automation is PAUSED; it was not resumed. One controlled discovery completed successfully on September 26 at approximately 20:05 UTC, discovering 672 videos with 16 searches and 27 read calls. The follow-up report confirmed all 672 recent videos have one fresh sample and none are stale over six hours. No topics were recalculated because a second observation is required; ten historical signals remain stale. A later, spaced snapshot cycle is needed, not an immediate repeat.
+
+Validation: typecheck passed; lint completed with two existing unused-import warnings in ignored `.ops` helpers. All 79 application/database tests and 12 operations tests passed after rerunning outside the sandbox to resolve esbuild filesystem access. All 33 isolated demo HTTP checks passed. No application code or production build was changed by this check.
+
+## Public redesign release — September 16
+
+The dark cinematic redesign is published at https://heistsignal.online. The canonical checkout was built with its existing live configuration and public origin using `npm run build -- --webpack`. The tracked application process was restarted on loopback port 3001 using the existing domain launcher; the existing Cloudflare tunnel was kept running. No dependencies, provider settings, routes, or database schema were changed by this release.
+
+Current build: `ssZRipyNb4jTlTb5bwIF3`. Previous build: `ddEwcOhvtwKWnPJNtZtdS`. A rollback copy of the previous production output, excluding disposable cache/dev output, is retained at `C:/Users/pc/Documents/Codex/2026-09-09/referenced-chatgpt-conversation-this-is-an/work/release-backup-20260916-204934`.
+
+Public HTTPS browser checks confirmed the new homepage, dark styles and demo-labeled signal preview. Homepage, pricing, login, signup, privacy and terms returned 200. Anonymous dashboard and radar requests redirected to login. The homepage at 390 px had no horizontal overflow and the sculpture used its static mobile fallback. Homepage and login had no browser console warnings/errors; the app startup error log was empty. All 33 HTTP smoke checks also passed against a separate local demo instance of the new production build. No registration email, real sign-in transaction or payment was performed during release verification.
+
+## Registration email setup — September 15
+
+With explicit owner approval, three Resend records were added in Cloudflare: TXT `resend._domainkey` with the provider's public DKIM key, TXT `send` with `v=spf1 include:amazonses.com ~all`, and MX `send` targeting `feedback-smtp.eu-west-1.amazonses.com` at priority 10. All three resolve through DNS. Existing apex mail records and web routing were preserved. Resend now reports the domain Verified.
+
+With explicit owner approval, the `HeistSignal Supabase SMTP` key was created with Sending access restricted to `heistsignal.online` and stored in Supabase SMTP. Custom SMTP was saved and confirmed enabled after reload, with sender `noreply@heistsignal.online`, name `HeistSignal`, host `smtp.resend.com`, port 465 and username `resend`. The confirmation template from `supabase/templates/confirmation.html` was installed with subject `Confirm your HeistSignal account`. Real registration-email delivery remains to be tested. No email was sent or paid plan activated during this setup.
+
+## Domain access
+
+The owner purchased `heistsignal.online` and authorized its setup. The canonical URL is https://heistsignal.online. Namecheap now delegates DNS to `lia.ns.cloudflare.com` and `robert.ns.cloudflare.com`; Cloudflare Free provides an active Universal SSL certificate. The proxied apex CNAME targets the named tunnel `heistsignal-pc` (`97114f73-5008-477d-8004-62b0f387b2f7.cfargotunnel.com`). The old Vercel A/CNAME destinations were replaced; Vercel still has no deployment. The `www` CNAME targets the apex and an active Cloudflare rule redirects that hostname to the canonical HTTPS URL, preserving path and query. Always Use HTTPS is enabled.
+
+The tunnel maps only `heistsignal.online` to the production Next.js server at `http://127.0.0.1:3001`. It does not open inbound router ports. The current user's Windows task `HeistSignal Domain Host` runs `scripts/start-domain.ps1` at logon with limited privileges and hidden windows. A manual task execution returned exit code 0. It starts missing app/tunnel processes and recognizes existing instances by PID and start time. This is a logon launcher, not continuous crash monitoring. The computer must stay awake, online and logged in; no uptime guarantee is implied.
+
+Tunnel credentials are encrypted for this Windows user using DPAPI in ignored `.ops/domain-tunnel-token.xml`; they are passed to cloudflared through the child environment, not command-line arguments. Ignored `.ops/domain-runtime.json` records process identities. Logs are in `.ops/domain*.log`. Run `powershell.exe -NoProfile -File scripts/start-domain.ps1` as the same Windows user to start missing processes manually. Disable the named Windows task before intentionally keeping the app offline. Rebuild only after stopping the tracked app process, then run the launcher again; keep the tunnel running. Do not copy the credential to documentation or Git.
+
+Local `.env.local` now has `NEXT_PUBLIC_APP_URL=https://heistsignal.online`; the successful production build uses that URL for metadata and sitemap. The public server also sets `APP_ORIGIN` to it. AI clustering remains disabled. Supabase project `ksbszvrvgrajgufjuels` has Site URL `https://heistsignal.online` and the exact allowed redirect `https://heistsignal.online/auth/callback`; the existing loopback callback is retained.
+
+At approximately 19:27 UTC on September 14, public homepage/privacy/terms returned 200 over verified HTTPS. HTTP and `www` redirected to canonical HTTPS with path/query preserved. A real temporary Development account test through the public domain verified the allowed redirect, unconfirmed-login rejection, token confirmation, session cookies, onboarding, dashboard, admin/origin protection, logout, password login and reused-token rejection. The temporary account was removed; no email was sent. Production build/TypeScript passed. This does not verify email delivery, collection freshness or YouTube approval.
+
+Remaining: custom SMTP and registration-email delivery (Resend credentials absent; dashboard login required), full-feature YouTube reviewer credentials/screenshots, and registrar contact verification. Namecheap showed an unverified registrant email earlier in this session; its login expired before a final recheck. Public review access is working, but product launch, billing and YouTube submission remain unfinished. No paid service was enabled.
+
+## Historical operations — September 9–10
+
+## YouTube review preparation
+
+Follow-up verification: the hourly job completed successfully on 2026-09-09 at 18:17 UTC (20:17 Europe/Belgrade). Migration `202609090004_embedded_retention.sql` is applied and makes cleanup inspect nested source `captured_at` and `updated_at` fields in signal analytics and content-generation inputs, so copying source statistics into a newer wrapper does not reset their retention window. Publication dates do not trigger expiry; malformed source timestamps fail closed. All 75 application/database tests, type checking and lint passed. This does not audit backups or authorize derived metrics.
+
+See `docs/YOUTUBE-REVIEW.md` for the unsubmitted application draft, operator details and remaining review evidence. The local privacy contact is configured from owner-supplied details. Workspace estimates are now explicitly distinguished from YouTube metrics, and terms explicitly bind users to YouTube's terms. These changes do not constitute YouTube approval.
+
+`supabase/operations/schedule-retention.sql` prepares independent hourly cleanup in Supabase. Remote activation succeeded after owner reauthorization. Job heistsignal-retention-hourly is active at minute 17 of each hour, with a 120-second statement timeout; the schedule and a manual execution were verified. Scheduled execution was confirmed successful at 18:17 UTC on 2026-09-09. Existing collection-triggered cleanup remains as a fallback. This is not approval for derived metrics. Owner later authorized temporary external review access; see docs/YOUTUBE-REVIEW.md for the active-session URL and limitations.
 
 The canonical application and Git repository are now `C:\Users\pc\Documents\ChatGPT\Heistsignal`. The previous application under `.codex/.chatgpt-projects/.../heistsignal` is preserved as an older copy. Do not use it for ongoing edits. `.redesign`, `brief-stage`, and `scripts-stage` are historical scratch directories, ignored by Git and excluded from checks. Secrets, build output, logs and dependency caches are ignored.
 
@@ -19,7 +67,7 @@ Fresh validation on 2026-09-09: 68 domain/database/feature tests, 12 operational
 - Discovery is due after six hours without successful discovery. Otherwise collect snapshots.
 - Recent attempts are skipped for 110 minutes, allowing tolerance for a two-hour scheduler cadence. Active jobs are not duplicated. Failed or uncertain requests are not automatically retried in the same run.
 - AI clustering is explicitly disabled in the child server. Existing daily search limits and provider quotas apply.
-- Each batch prioritizes up to 750 existing videos with the oldest refresh timestamps, then fills remaining slots with discovery results, deduplicated and capped at 1,000. Discovery cannot displace those overdue sources. Equal timestamps use the database ID as a stable tie-breaker. This improves rotation but does not guarantee full coverage when the computer is offline or the tracked set exceeds batch capacity.
+- Snapshot batches now prioritize up to 2,500 existing videos, oldest updated_at first with ID tie-breaking. Discovery reserves up to 250 slots for new IDs and prioritizes up to 2,250 existing sources. Database reads paginate in pages of at most 1,000. A rolling 24-hour collector budget of 900 read calls reduces capacity when needed, reserving two reads per 50 selected videos for video details and worst-case distinct channels. The configured search limit remains 90; no quota increase was requested. Recalculation now pages through all eligible video records and topic links instead of truncating at 2,000 videos / 10,000 links. Computer availability and growing source counts still bound coverage.
 - Output contains only status, timestamps and validated numeric summaries; no tokens or provider payloads.
 - `npm run data:collect -- --status` reads scheduling state without collection.
 - The Codex heartbeat runs every two hours and stays quiet on normal results. It reports failure, stale/empty data and recovery. It depends on the computer and Codex being available; this is not an always-on hosted scheduler.
@@ -46,3 +94,12 @@ Direct dashboard inspection confirmed that custom SMTP is disabled and editing e
 On 2026-09-09 the user confirmed they do not own a domain. No domain purchase, SMTP activation or email sending has been performed.
 
 OpenAI, Paddle, Resend welcome email and public deployment remain deferred. No paid service was enabled. The application is not yet production-ready.
+## Coverage repair and access verification — 2026-09-10
+
+At 19:42 UTC, 1,131 of 2,124 recent videos had observations older than six hours. Job history showed discovery runs at 13:35 and 19:37 UTC with no snapshot run between them; the preceding run was on September 9 at 19:38 UTC. The active Codex automation still specifies a two-hour cadence, so configured cadence must not be reported as actual execution. The former 750-existing-video batch limit compounded missed runs.
+
+After the pagination/capacity correction, one controlled manual snapshot run succeeded from 19:45:38 to 19:46:24 UTC: 2,120 videos refreshed, 10 topics recalculated, zero searches and 78 reads. The 19:46:37 UTC read-only report found 2,120 recent videos, zero stale-over-six-hour sources, zero missing samples, and zero stale topics. This verifies current coverage recovery, not future uptime or predictive accuracy. No failed collection was retried. AI clustering remained disabled.
+
+Validation: 79 application/database tests, 12 operational tests, 33 HTTP checks, typecheck, lint and production build passed. The test runner required execution outside the Windows sandbox because esbuild could not access a parent directory.
+
+The production server is running at http://127.0.0.1:3000 from this checkout. Homepage, privacy and terms returned 200; anonymous dashboard access returned a login redirect. The prior temporary public URL was unavailable during checking. Automatic approval review rejected restarting the Cloudflare tunnel because the service to be exposed on port 3001 and its payload were not sufficiently verified; no new public tunnel was started. Durable public access, reviewer credentials and external auth callback verification remain incomplete. No YouTube submission or paid service activation occurred. OpenAI key and model are still absent.
