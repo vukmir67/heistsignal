@@ -1,4 +1,20 @@
-# Current operating state — 2026-09-26
+# Current operating state — 2026-09-27
+
+## Free cloud migration — completed September 27
+
+The current live source was preserved in commit `b9e0660` on `codex/render-free-hosting` and pushed to the existing private repository. Render service `srv-das2hhvavr4c738o32ag` was created on Free compute in Frankfurt, with automatic deployments disabled. Its first deployment `dep-das2hinavr4c738o34l0` built successfully and became live on September 26 at 20:20 UTC at https://heistsignal.onrender.com.
+
+Build command: `npm ci --include=dev && npm run build -- --webpack`. Start command: `node node_modules/next/dist/bin/next start --hostname 0.0.0.0 --port $PORT`. Node 24, explicit live mode, canonical public origin, disabled AI clustering and the existing search limit were configured. With explicit owner approval, only the Supabase connection/API keys, YouTube API key and collector secret were copied individually to Render environment variables. No secrets were added to Git; database passwords, unrelated credentials and optional provider keys were not copied.
+
+Initial remote checks passed: homepage and login returned 200, anonymous dashboard redirected to login, and authenticated read-only collector status returned 200 with the existing database job state.
+
+Both apex and www CNAME records now target `heistsignal.onrender.com`. With explicit approval, Cloudflare proxying was temporarily disabled for certificate issuance, then restored for both records. Render verified both domains. HTTPS requests to both names passed certificate validation; www redirects to the canonical apex, and HTTP redirects to HTTPS. Mail records were preserved. Render billing showed Hobby, no card on file, one of two included custom domains, and current/projected charges of $0.
+
+Supabase pg_net was enabled and the existing collector secret stored in Vault as `heistsignal_collector_secret`. `supabase/operations/schedule-collection.sql` installs the active `heistsignal-collection-two-hourly` job at minute 37 of every even UTC hour. It applies the existing 110-minute spacing and six-hour discovery policy, calls Render directly with a six-minute timeout, and does not retry uncertain requests. The hosted read-only status probe returned 200. A manually dispatched first due cycle completed successfully on September 27, 13:15:16–13:15:50 UTC; pg_net returned 200 and the application job recorded success. Future timed executions remain to be observed. Existing hourly retention is unchanged; the local Codex collector remains paused.
+
+The Windows `HeistSignal Domain Host` task is disabled. Both tracked local production processes (app and tunnel) were stopped after checking PID/start-time identity. With these processes stopped, homepage/login returned 200 with the Render origin header, anonymous dashboard redirected to login, and the existing signed-in settings page successfully reloaded with the saved profile and database/YouTube connections. No new signup email or payment was sent during cutover. Render Free sleeps when idle and has resource limits; it is not guaranteed uninterrupted hosting.
+
+Rollback: pause the hosted collection job using the SQL file's comment, restore the apex CNAME to `97114f73-5008-477d-8004-62b0f387b2f7.cfargotunnel.com` with proxying enabled and www to the apex, re-enable the named Windows task, and run the existing domain launcher. This again requires the PC to remain on. Keep the cloud collector paused while restoring local collection to avoid competing schedulers.
 
 ## User-flow and collection check — September 26
 
