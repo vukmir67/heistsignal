@@ -1,6 +1,6 @@
 # YouTube API review preparation — 2026-09-09
 
-Status: DRAFT, not submitted. No amendment has been accepted and no approval is claimed.
+Status: Submitted September 27, 2026 through the YouTube Data API Services form. Google displayed a successful email-sent confirmation. No amendment approval has been received or is claimed. The preparation notes below preserve the state and proposed answers before submission and may be historical.
 This document describes current code, not a certification of compliance.
 
 ## Current external access — 2026-09-14
