@@ -2,6 +2,7 @@ import { getDataset } from '@/lib/data';
 import { getEntitlement, currentUser } from '@/lib/auth';
 import { adminClient, checked } from '@/lib/supabase/server';
 import { BillingView } from '@/components/billing';
+import { hasBillingProvider } from '@/lib/env';
 export const metadata = { title: 'Billing & plans' };
 export default async function Billing() {
   const data = await getDataset();
@@ -41,6 +42,7 @@ export default async function Billing() {
       founding={founding}
       canManage={!!subscription?.provider_customer_id}
       hasSubscription={!!subscription?.provider_subscription_id}
+      billingAvailable={hasBillingProvider()}
     />
   );
 }

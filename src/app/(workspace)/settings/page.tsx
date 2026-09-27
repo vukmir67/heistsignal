@@ -6,6 +6,7 @@ import { ProfileManager } from '@/components/profile-manager';
 import { PLANS } from '@/config/plans';
 import { SignOut } from '@/components/sign-out';
 import type { DbProfile } from '@/types/database';
+import { hasBillingProvider } from '@/lib/env';
 export const metadata = { title: 'Settings' };
 export default async function Settings() {
   const data = await getDataset();
@@ -26,7 +27,7 @@ export default async function Settings() {
     ['Account & saved research', !!process.env.NEXT_PUBLIC_SUPABASE_URL],
     ['YouTube discovery', !!process.env.YOUTUBE_API_KEY],
     ['AI content generation', !!process.env.OPENAI_API_KEY && !!process.env.AI_MODEL],
-    ['Subscription billing', !!process.env.PADDLE_API_KEY],
+    ['Subscription billing', hasBillingProvider()],
     ['Transactional email', !!process.env.RESEND_API_KEY],
   ] as const;
   return (

@@ -15,6 +15,7 @@ export function BillingView({
   founding,
   canManage = false,
   hasSubscription = false,
+  billingAvailable = false,
 }: {
   data: Dataset;
   status: string;
@@ -23,6 +24,7 @@ export function BillingView({
   founding?: { remaining: number; enabled: boolean };
   canManage?: boolean;
   hasSubscription?: boolean;
+  billingAvailable?: boolean;
 }) {
   const [busy, setBusy] = useState('');
   const [cancelConfirm, setCancelConfirm] = useState(false);
@@ -91,6 +93,12 @@ export function BillingView({
         <div className="notice">
           Demo workspace: all plans are previews. Payments are disabled and no card details are
           collected.
+        </div>
+      )}
+      {data.mode === 'live' && !billingAvailable && (
+        <div className="notice">
+          Paid plans are not available yet. Your current workspace remains available, and no new
+          payment can be made here.
         </div>
       )}
       <section className="panel billing-summary">
@@ -172,7 +180,13 @@ export function BillingView({
             </ul>
             <Button
               variant={key === 'creator' ? 'default' : 'outline'}
-              disabled={!!busy || key === 'free' || data.mode === 'demo' || key === data.plan}
+              disabled={
+                !!busy ||
+                key === 'free' ||
+                data.mode === 'demo' ||
+                key === data.plan ||
+                !billingAvailable
+              }
               onClick={() => action('checkout', key)}
             >
               {busy === key ? <Loader2 size={14} className="animate-spin" /> : null}
@@ -182,7 +196,9 @@ export function BillingView({
                   ? 'Demo preview'
                   : key === 'free'
                     ? 'Included'
-                    : `Choose ${p.name}`}
+                    : !billingAvailable
+                      ? 'Coming soon'
+                      : `Choose ${p.name}`}
               <ArrowUpRight size={14} />
             </Button>
           </div>
@@ -197,7 +213,9 @@ export function BillingView({
             checkout and confirmed on payment. Renewal terms are displayed by Paddle.
           </p>
           <Button
-            disabled={!!busy || data.mode === 'demo' || founding.remaining <= 0}
+            disabled={
+              !!busy || data.mode === 'demo' || !billingAvailable || founding.remaining <= 0
+            }
             onClick={() => action('checkout', 'founding')}
           >
             Choose Founding Creator
