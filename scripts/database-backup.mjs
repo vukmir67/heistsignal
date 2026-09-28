@@ -402,13 +402,22 @@ try {
     }
     stage = 'restored deletion reconciliation';
     const active = (await source.query('select id from auth.users')).rows.map((r) => r.id);
-    if (active.length) {
+    const ownedProfile = (
+      await local.query(
+        'select user_id,count(*) as n from public.profiles where user_id=any($1::uuid[]) group by user_id limit 1',
+        [active],
+      )
+    ).rows[0];
+    if (ownedProfile) {
       await local.query('begin');
       try {
         await local.query('set local role authenticated');
-        await local.query("select set_config('request.jwt.claim.sub',$1,true)", [active[0]]);
+        await local.query("select set_config('request.jwt.claim.sub',$1,true)", [
+          ownedProfile.user_id,
+        ]);
         const visible = (await local.query('select user_id from public.profiles')).rows;
-        assert.ok(visible.every((row) => row.user_id === active[0]));
+        assert.equal(visible.length, Number(ownedProfile.n));
+        assert.ok(visible.every((row) => row.user_id === ownedProfile.user_id));
       } finally {
         await local.query('rollback');
       }
