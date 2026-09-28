@@ -1,6 +1,7 @@
 # YouTube API review preparation — 2026-09-09
 
 Status: Submitted September 27, 2026 through the YouTube Data API Services form. Google displayed a successful email-sent confirmation. No amendment approval has been received or is claimed. The preparation notes below preserve the state and proposed answers before submission and may be historical.
+Update September 28: the owner supplied Google's email acknowledging the project information and attachments and stating the compliance review is in progress. No additional information was requested in that message. This is receipt/review acknowledgment, not approval.
 This document describes current code, not a certification of compliance.
 
 ## Current external access — 2026-09-14

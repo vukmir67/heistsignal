@@ -1,6 +1,6 @@
 # HeistSignal
 
-**Current checkout (2026-09-09):** `C:\Users\pc\Documents\ChatGPT\Heistsignal` is the canonical application and Git repository. See [current operations and remaining blockers](docs/OPERATIONS.md). Earlier handoff entries in `SETUP-STATUS.md` describe historical states.
+**Current checkout (2026-09-28):** `C:\Users\pc\Documents\ChatGPT\Heistsignal` is the canonical application and Git repository. See [current operations](docs/OPERATIONS.md) and the [free workspace completion checklist](docs/LAUNCH-STATUS.md). Earlier handoff entries in `SETUP-STATUS.md` describe historical states.
 
 **Find the topic before it blows up.**
 

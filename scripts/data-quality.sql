@@ -6,8 +6,15 @@ with observations as (
 ), waves as (
   select captured_at, count(*) as videos from observations group by captured_at
 ), gaps as (
-  select captured_at, extract(epoch from captured_at-lag(captured_at) over(order by captured_at))/3600 as hours
+  select captured_at, lag(captured_at) over(order by captured_at) as previous
   from waves
+), recent_gaps as (
+  -- Count only the part of a gap inside the reporting window, including current staleness.
+  select extract(epoch from captured_at-greatest(previous,now()-interval '72 hours'))/3600 as hours
+  from gaps where previous is not null and captured_at>=now()-interval '72 hours'
+  union all
+  select extract(epoch from now()-greatest(max(captured_at),now()-interval '72 hours'))/3600
+  from waves having count(*)>0
 ), coverage as (
   select v.id, count(o.video_id) as samples, max(o.captured_at) as latest
   from public.videos v left join observations o on o.video_id=v.id
@@ -25,7 +32,7 @@ select jsonb_build_object(
     'latest', (select max(captured_at) from waves),
     'span_hours', (select extract(epoch from max(captured_at)-min(captured_at))/3600 from waves),
     'latest_age_hours', (select extract(epoch from now()-max(captured_at))/3600 from waves),
-    'largest_gap_last_72h', (select max(hours) from gaps where captured_at>=now()-interval '72 hours')
+    'largest_gap_last_72h', (select max(hours) from recent_gaps)
   ),
   'recent_video_coverage', jsonb_build_object(
     'total', (select count(*) from coverage),

@@ -28,6 +28,8 @@ for (const path of [
   '/',
   '/login',
   '/signup',
+  '/forgot-password',
+  '/reset-password',
   '/onboarding',
   '/dashboard',
   '/radar',

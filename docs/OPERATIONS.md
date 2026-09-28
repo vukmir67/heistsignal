@@ -1,4 +1,16 @@
-# Current operating state — 2026-09-27
+# Current operating state — 2026-09-28
+
+## Free workspace completion audit — September 28
+
+See `LAUNCH-STATUS.md` for the current completion checklist and `DATA-OPERATIONS.md` for verified-account data requests and a database-restore procedure. These procedures were prepared without deleting accounts or creating a database backup; a restore drill and provider backup policy remain unverified.
+
+At 15:55 UTC, read-only inspection found 14 successful ingestion jobs in 72 hours, latest source observations at 14:37 UTC, ten topic signals with none stale over 12 hours, and 2,019 recent videos (1,781 with three or more samples, 238 with two, one stale over six hours). Cron dispatch succeeded at 14:37 UTC and hourly retention succeeded at 15:17 UTC. No manual ingestion was triggered. The quality report previously attributed an entire historical gap to its last-72-hour field; it now clips gaps to that window and includes current staleness. Four isolated SQL tests cover clipping, current gaps, an entirely stale window and absent observations.
+
+The owner supplied Google's September 28 email acknowledging the YouTube submission's project information and attachments and stating the review is in progress. No additional information was requested; no approval is claimed.
+
+Password recovery adds `/forgot-password`, `/reset-password` and `/api/auth/recovery` using the existing Supabase SMTP connection. The saved recovery email template was inspected in the dashboard and uses `ConfirmationURL`; no template or authentication security setting was changed. The request targets the existing allowlisted `/auth/callback`. Supabase's verified PKCE recovery result issues an HttpOnly, signed, session-bound ten-minute grant; a normal login or caller-supplied recovery flag cannot issue one. The password-update endpoint validates the remote user and the grant and clears the cookie after success. Links must be opened in the requesting browser. No owner's password was changed and no recovery email was sent during QA.
+
+Validation: `npm run check` passed outside the restricted Windows sandbox (93 application/database/SQL tests and 12 operations tests; two pre-existing warnings in ignored helpers). `npm run build` and all 35 `npm run test:http:auto` checks passed. Local demo browser QA checked recovery/login navigation and disabled demo controls at 390, 768 and 1440 px with no horizontal overflow or observed console errors. Shared animation/accessibility fallbacks were retained; reduced-motion emulation and email-to-password-change end-to-end were not run. The callback also passes an optional `sb_flow_id` to the installed SDK while retaining compatibility with existing code-only links. Deployment verification is recorded below when complete.
 
 ## Free cloud migration — completed September 27
 

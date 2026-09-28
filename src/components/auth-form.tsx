@@ -90,6 +90,11 @@ export function AuthForm({
           <ArrowUpRight size={16} />
         </Button>
       </form>
+      {!signup && (
+        <p className="auth-switch">
+          <Link href="/forgot-password">Forgot your password?</Link>
+        </p>
+      )}
       {demo && (
         <>
           <div className="auth-divider">or explore first</div>
