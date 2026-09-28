@@ -2,6 +2,8 @@
 
 These are operator procedures, not evidence that a backup or account-deletion drill has been completed. No accounts or live data were deleted while preparing this document.
 
+September 28 dashboard check: Supabase explicitly reports that the current Free plan does not include project backups. No backup upgrade was activated. There is currently no verified restorable database copy; source code in Git does not cover this gap.
+
 ## Account access, export and deletion requests
 
 The privacy page directs requests to the configured operator contact. Verify the requester controls the account email through the existing authenticated channel; do not accept a user ID or an email from an unrelated sender as proof. Do not request passwords, API keys or payment-card details.

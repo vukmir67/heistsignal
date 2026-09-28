@@ -14,10 +14,10 @@
 | Item | Current evidence | Next required result |
 | --- | --- | --- |
 | YouTube review | Submitted September 27; Google's September 28 email acknowledges project information and attachments and says review is in progress | Google's decision or requested amendments; no approval is claimed |
-| Recovery email end to end | Supabase's saved reset template uses `ConfirmationURL`, compatible with the PKCE flow; automated security tests passed; delivery and a real password change have not been tested | Controlled account receives newest email, follows link in the requesting browser, updates password and signs in; never change the owner's password for QA |
+| Recovery email end to end | One live email was received September 28, and its link successfully reached the reset form in the requesting browser; automated security tests passed | A disposable account completes an actual password change and signs in; the owner's password was not changed |
 | Registration after hosting migration | Prior successful signup is user-reported; no fresh signup was performed after cutover | Confirm a new disposable test account through an actually delivered email without disabling confirmation |
-| Registrar contact | Historically unverified; no current verification evidence | Registrar dashboard confirms domain contact verification |
-| Restore readiness | Existing migrations/retention tests; recovery procedure in `DATA-OPERATIONS.md` | Isolated restore drill and expired-data checks before restoring public access; backup coverage and provider retention must be documented |
+| Registrar contact | September 10 verification email found; Namecheap now rejects its link as already used or expired; management requires a login | Registrar dashboard confirms contact verification or issues a fresh verification link; expired-link output does not establish which state applies |
+| Restore readiness | Supabase dashboard explicitly says Free does not include project backups; retention tests and the recovery procedure are available | A usable backup strategy and isolated restore drill, with expired-data cleanup before public access; no backup plan was purchased |
 | Hosted reliability | Successful observed cycles September 27–28 | Continued healthy cycles, quota and free-resource usage; idle cold starts remain a Free-plan limitation |
 
 ## Optional features outside the free launch
