@@ -12,7 +12,8 @@ export async function proxy(request: NextRequest) {
     const response = NextResponse.next({ request: { headers } });
     response.headers.set('Content-Security-Policy', csp);
     // Auth refresh can set cookies on otherwise public pages. Never share these responses.
-    response.headers.set('Cache-Control', 'private, no-store');
+    // HTML rewriting (for example CDN email obfuscation) breaks React hydration.
+    response.headers.set('Cache-Control', 'private, no-store, no-transform');
     return response;
   };
   if (

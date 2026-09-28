@@ -65,6 +65,7 @@ for (const path of [
     assert.ok(!/script-src[^;]*unsafe-inline/.test(csp));
     assert.match(html, /nonce="[^"]+"/);
     assert.match(res.headers.get('cache-control'), /no-store/);
+    assert.match(res.headers.get('cache-control'), /no-transform/);
   }
   if (['/dashboard', '/radar', '/topics/police-ai'].includes(path))
     assert.ok(html.includes('DEMO DATA'), `${path} demo labeling`);
