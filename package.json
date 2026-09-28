@@ -17,7 +17,8 @@
     "data:quality": "node scripts/data-quality.mjs",
     "data:refresh": "node scripts/refresh-data.mjs",
     "format": "prettier --write src tests *.ts *.mjs *.json",
-    "check": "npm run typecheck && npm run lint && npm test && npm run test:ops"
+    "check": "npm run typecheck && npm run lint && npm test && npm run test:ops",
+    "security:check": "node scripts/security-check.mjs"
   },
   "dependencies": {
     "@paddle/paddle-js": "^1.4.2",
@@ -50,6 +51,6 @@
     "prettier": "^3.9.6",
     "tailwindcss": "^4.1.13",
     "typescript": "^5.9.2",
-    "vitest": "^3.2.4"
+    "vitest": "^4.1.11"
   }
 }

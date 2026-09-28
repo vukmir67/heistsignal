@@ -5,7 +5,12 @@ const jar = new Map();
 let checks = 0;
 async function request(
   path,
-  { body, method = body ? 'POST' : 'GET', origin = process.env.SMOKE_ORIGIN || base, cookies = true } = {},
+  {
+    body,
+    method = body ? 'POST' : 'GET',
+    origin = process.env.SMOKE_ORIGIN || base,
+    cookies = true,
+  } = {},
 ) {
   const response = await fetch(base + path, {
     method,
@@ -41,6 +46,10 @@ for (const path of [
   '/billing',
   '/privacy',
   '/terms',
+  '/cookies',
+  '/refunds',
+  '/security',
+  '/.well-known/security.txt',
   '/robots.txt',
   '/sitemap.xml',
 ]) {
@@ -48,6 +57,15 @@ for (const path of [
   assert.equal(res.status, 200, `${path} should render`);
   const html = await res.text();
   assert.ok(html.length > 0);
+  if (path === '/') {
+    const csp = res.headers.get('content-security-policy');
+    assert.match(csp, /nonce-/);
+    assert.match(csp, /strict-dynamic/);
+    assert.ok(!csp.includes('unsafe-eval'));
+    assert.ok(!/script-src[^;]*unsafe-inline/.test(csp));
+    assert.match(html, /nonce="[^"]+"/);
+    assert.match(res.headers.get('cache-control'), /no-store/);
+  }
   if (['/dashboard', '/radar', '/topics/police-ai'].includes(path))
     assert.ok(html.includes('DEMO DATA'), `${path} demo labeling`);
   checks++;
@@ -55,6 +73,20 @@ for (const path of [
 assert.equal((await request('/api/admin', { body: { action: 'recalculate' } })).status, 401);
 checks++;
 assert.equal((await request('/api/cron/ingest')).status, 401);
+checks++;
+assert.equal(
+  (await request('/api/auth/mfa', { body: { action: 'enroll', password: 'test-only-password' } }))
+    .status,
+  401,
+);
+checks++;
+const withoutOrigin = await fetch(base + '/api/watchlist', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ topic_id: 'demo-topic-0', tracked: true }),
+});
+assert.equal(withoutOrigin.status, 403);
+assert.match(withoutOrigin.headers.get('cache-control'), /no-store/);
 checks++;
 assert.equal(
   (await request('/api/billing', { body: { action: 'checkout', plan: 'pro' } })).status,

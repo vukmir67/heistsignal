@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 vi.mock('server-only', () => ({}));
+vi.mock('@/lib/rate-limit', () => ({ limitAuthentication: async () => {} }));
 const mocks = vi.hoisted(() => ({
   reset: vi.fn(),
   update: vi.fn(),

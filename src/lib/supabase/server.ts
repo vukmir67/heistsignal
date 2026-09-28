@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import type { Database } from '@/types/database';
+import { sessionCookieOptions } from '@/lib/security-policy';
 export async function authClient() {
   const store = await cookies();
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)
@@ -11,11 +12,14 @@ export async function authClient() {
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     {
+      cookieOptions: sessionCookieOptions,
       cookies: {
         getAll: () => store.getAll(),
         setAll: (items) => {
           try {
-            items.forEach(({ name, value, options }) => store.set(name, value, options));
+            items.forEach(({ name, value, options }) =>
+              store.set(name, value, { ...options, ...sessionCookieOptions }),
+            );
           } catch {
             /* Server components cannot write cookies. Proxy handles refresh. */
           }

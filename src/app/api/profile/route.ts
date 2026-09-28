@@ -42,6 +42,7 @@ export const POST = route(async (req) => {
     jar.set('heist-demo-profile', JSON.stringify({ ...input, is_demo: true }), {
       httpOnly: true,
       sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
       path: '/',
       maxAge: 2592000,
     });

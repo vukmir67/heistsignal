@@ -15,6 +15,7 @@ export const POST = route(async (req) => {
     p_name: input.name,
     p_limit: PLANS[plan].profiles,
   });
-  if (result.error) throw new AppError(result.error.message, 403);
+  if (result.error)
+    throw new AppError('Unable to create a profile. Check your plan allowance or try later.', 403);
   return { id: result.data };
 });

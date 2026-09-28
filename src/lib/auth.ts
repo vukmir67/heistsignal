@@ -9,6 +9,7 @@ export class AppError extends Error {
   constructor(
     message: string,
     public status = 400,
+    public retryAfter?: number,
   ) {
     super(message);
   }
@@ -18,7 +19,7 @@ export const currentUser = cache(async () => {
   try {
     const supabase = await authClient();
     const { data, error } = await supabase.auth.getUser();
-    return error ? null : data.user;
+    return error || !data.user?.email_confirmed_at ? null : data.user;
   } catch {
     return null;
   }
@@ -48,6 +49,12 @@ export async function requireAdmin() {
   const user = await requireUser();
   if (!user.email_confirmed_at || !isAdminEmail(user.email))
     throw new AppError('Administrator access required.', 403);
+  if (process.env.NODE_ENV === 'production' || process.env.ADMIN_REQUIRE_MFA === 'true') {
+    const db = await authClient();
+    const { data, error } = await db.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error || data?.currentLevel !== 'aal2')
+      throw new AppError('A verified MFA session is required for administrator access.', 403);
+  }
   return user;
 }
 export const getEntitlement = cache(

@@ -95,6 +95,7 @@ export const POST = route(async (req) => {
     p_channel: stored.id,
     p_limit: PLANS[plan].competitors,
   });
-  if (added.error) throw new AppError(added.error.message, 403);
+  if (added.error)
+    throw new AppError('Unable to add a competitor. Check your plan allowance or try later.', 403);
   return { ok: true };
 });

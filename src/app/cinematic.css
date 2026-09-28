@@ -968,3 +968,31 @@ input[type='radio'] {
     translate: none;
   }
 }
+.legal-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  margin: 24px 0 36px;
+}
+.legal-page ul {
+  padding-left: 24px;
+  line-height: 1.8;
+}
+.legal-page li {
+  margin: 10px 0;
+}
+.policy-acceptance {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 20px 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.auth-form .policy-acceptance input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin-top: 3px;
+  accent-color: var(--accent);
+}

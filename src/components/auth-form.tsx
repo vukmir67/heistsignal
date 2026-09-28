@@ -27,6 +27,7 @@ export function AuthForm({
           action: signup ? 'signup' : 'login',
           email: form.get('email'),
           password: form.get('password'),
+          ...(signup ? { accepted_policies: form.get('accepted_policies') === 'on' } : {}),
         }),
       });
       const result = await res.json();
@@ -79,6 +80,16 @@ export function AuthForm({
             required
           />
         </div>
+        {signup && (
+          <label className="policy-acceptance">
+            <input name="accepted_policies" type="checkbox" required />
+            <span>
+              I am 18 or older and agree to the <Link href="/terms">Terms</Link> and{' '}
+              <Link href="/privacy">Privacy Notice</Link>, including the use of YouTube API
+              Services. This does not subscribe me to marketing.
+            </span>
+          </label>
+        )}
         {message && (
           <div role="status" className="notice">
             {message}
@@ -110,8 +121,8 @@ export function AuthForm({
         <Link href={signup ? '/login' : '/signup'}>{signup ? 'Log in' : 'Create an account'}</Link>
       </p>
       <p style={{ fontSize: 11, textAlign: 'center', marginTop: 20 }}>
-        By continuing, you agree to our <Link href="/terms">Terms</Link> and{' '}
-        <Link href="/privacy">Privacy Policy</Link>.
+        Read our <Link href="/terms">Terms</Link>, <Link href="/privacy">Privacy Notice</Link> and{' '}
+        <Link href="/cookies">Cookie Notice</Link>.
       </p>
     </div>
   );

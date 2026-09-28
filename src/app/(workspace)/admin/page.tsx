@@ -1,5 +1,5 @@
-import { notFound } from 'next/navigation';
-import { currentUser, isAdminEmail } from '@/lib/auth';
+import { notFound, redirect } from 'next/navigation';
+import { currentUser, isAdminEmail, requireAdmin } from '@/lib/auth';
 import { adminClient, checked } from '@/lib/supabase/server';
 import { AdminControls } from '@/components/admin-controls';
 import {
@@ -19,6 +19,11 @@ async function generationWindowStart() {
 export default async function Admin() {
   const user = await currentUser();
   if (!user?.email_confirmed_at || !isAdminEmail(user.email)) notFound();
+  try {
+    await requireAdmin();
+  } catch {
+    redirect('/mfa');
+  }
   const db = adminClient();
   const generationSince = await generationWindowStart();
   const [

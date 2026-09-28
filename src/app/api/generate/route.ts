@@ -65,7 +65,7 @@ export const POST = route(async (req) => {
   });
   if (reservation.error || !reservation.data)
     throw new AppError(
-      reservation.error?.message || 'Unable to reserve generation allowance.',
+      'Unable to reserve generation allowance. Check your allowance and wait before trying again.',
       429,
     );
   try {

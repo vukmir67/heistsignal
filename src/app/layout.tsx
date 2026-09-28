@@ -6,6 +6,7 @@ import './marketing.css';
 import './responsive.css';
 import './cinematic.css';
 import { PageMotion } from '@/components/motion';
+import { connection } from 'next/server';
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
   title: {
@@ -21,7 +22,9 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary' },
 };
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Nonce-bearing scripts must be rendered for the incoming request, never prerendered.
+  await connection();
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body>

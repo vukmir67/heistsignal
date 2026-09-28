@@ -58,6 +58,13 @@ export type DbSubscription = {
 export type Database = {
   public: {
     Tables: {
+      request_limit_buckets: Table<{ key: string; hits: number; expires_at: string }>;
+      policy_acceptances: Table<{
+        user_id: string;
+        terms_version: string;
+        privacy_version: string;
+        accepted_at: string;
+      }>;
       users: Table<Stamp>;
       profiles: Table<DbProfile>;
       games: Table<{ id: string; slug: string; name: string; active: boolean; is_demo: boolean }>;
@@ -205,6 +212,10 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      consume_request_limit: {
+        Args: { p_key: string; p_limit: number; p_seconds: number };
+        Returns: boolean;
+      };
       daily_topics: {
         Args: { p_user: string; p_day: string; p_candidates: string[]; p_limit: number };
         Returns: string[];

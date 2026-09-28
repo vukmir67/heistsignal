@@ -46,6 +46,9 @@ export function MarketingFooter() {
           <Link href="/pricing">Pricing</Link>
           <Link href="/privacy">Privacy</Link>
           <Link href="/terms">Terms</Link>
+          <Link href="/cookies">Cookies</Link>
+          <Link href="/refunds">Refunds</Link>
+          <Link href="/security">Security & contact</Link>
         </nav>
       </div>
       <div className="footer-bottom">

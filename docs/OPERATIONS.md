@@ -1,5 +1,15 @@
 # Current operating state — 2026-09-28
 
+## Security and legal hardening — September 28
+
+See `SECURITY-AND-LEGAL.md` for controls, primary references, incident response and unresolved operator obligations. This release adds nonce CSP, private/no-store responses, HttpOnly/Secure session cookies, bounded request bodies, exact Origin checks, shared database request limits, confirmed-email checks and mandatory production admin AAL2 verification. The `/mfa` workflow requires password verification for initial TOTP enrollment. Public privacy/terms are expanded; cookies, refunds, reporting contact and security.txt are added. New registrations attest adulthood and policy acceptance, with immutable versioned evidence recorded by the database.
+
+Migration `202609280005_security.sql` was applied successfully. A verified-TLS, read-only production audit found 27 public tables with RLS, zero browser-executable privileged functions among the 11 inspected functions, zero direct profile-write policies, both new protection tables installed and zero expired source snapshots/signals/generations. These aggregate counts do not certify every policy or establish backup readiness.
+
+Validation: `npm run check` passed (109 application/database tests, 12 operations tests, typecheck and lint; two pre-existing ignored-helper warnings). Turbopack `npm run build`, Render-compatible webpack build and all 41 HTTP smoke checks passed. Dependency audit reported zero known vulnerabilities. Local demo browser QA covered new legal pages, signup controls, existing dashboard and responsive widths 390/768/1440 px without horizontal overflow or application console errors. Production webpack browser QA verified working strict CSP and successful resource loads. One stale local QA server failed during replacement of its build files; restarting it resolved the failure. JavaScript reduced-motion handling was simulated; actual CSS media emulation and disposable-account MFA/recovery lifecycle remain unverified. No owner password/factor or paid provider was changed.
+
+Deployment verification will be recorded after the manual Render release. Operator postal/registration details, provider agreements/transfer review, independent pentest, backup/restore drill and Google's YouTube approval remain outstanding. No immunity from incidents or legal claims is promised.
+
 ## Free workspace completion audit — September 28
 
 See `LAUNCH-STATUS.md` for the current completion checklist and `DATA-OPERATIONS.md` for verified-account data requests and a database-restore procedure. These procedures were prepared without deleting accounts or creating a database backup; a restore drill and provider backup policy remain unverified.

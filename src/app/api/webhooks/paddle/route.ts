@@ -4,13 +4,21 @@ import { PaddleEvent } from '@/lib/billing/webhook';
 import { planFromPrice } from '@/lib/billing/plans';
 import { adminClient, checked } from '@/lib/supabase/server';
 import { isDemo } from '@/lib/env';
+import { boundedText } from '@/lib/http';
+import { AppError } from '@/lib/auth';
 export async function POST(req: Request) {
   if (isDemo()) return NextResponse.json({ error: 'Payments disabled in demo.' }, { status: 409 });
-  if (Number(req.headers.get('content-length') || 0) > 262144)
-    return NextResponse.json({ error: 'Payload too large' }, { status: 413 });
-  const raw = await req.text();
-  if (raw.length > 262144)
-    return NextResponse.json({ error: 'Payload too large' }, { status: 413 });
+  let raw: string;
+  try {
+    raw = await boundedText(req, 262144);
+  } catch (error) {
+    return NextResponse.json(
+      { error: 'Unable to read webhook payload' },
+      {
+        status: error instanceof AppError ? error.status : 400,
+      },
+    );
+  }
   if (
     !verifyPaddleSignature(
       raw,

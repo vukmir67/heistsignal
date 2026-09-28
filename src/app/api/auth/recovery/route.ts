@@ -5,6 +5,7 @@ import { route, jsonBody } from '@/lib/http';
 import { AppError } from '@/lib/auth';
 import { isDemo } from '@/lib/env';
 import { recoveryCookie, recoveryCookieOptions, validRecoveryGrant } from '@/lib/password-recovery';
+import { limitAuthentication } from '@/lib/rate-limit';
 
 const schema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('request'), email: z.email().max(254) }),
@@ -17,6 +18,7 @@ const schema = z.discriminatedUnion('action', [
 export const POST = route(async (req) => {
   if (isDemo()) throw new AppError('Password recovery is unavailable in the demo.', 503);
   const input = schema.parse(await jsonBody(req));
+  await limitAuthentication('recovery', input.action === 'request' ? input.email : undefined);
   const db = await authClient();
   if (input.action === 'request') {
     const origin =

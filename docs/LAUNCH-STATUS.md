@@ -11,6 +11,8 @@
 
 ## Remaining verification and external dependencies
 
+The September 28 security/legal hardening is documented in `SECURITY-AND-LEGAL.md`. Application controls and public notices are implemented; this does not establish legal certification. Verified operator postal/registration disclosures, provider agreements and transfer assessments, operator-account MFA/recovery, an independent penetration test and disposable-account application MFA lifecycle remain outstanding alongside the items below.
+
 | Item | Current evidence | Next required result |
 | --- | --- | --- |
 | YouTube review | Submitted September 27; Google's September 28 email acknowledges project information and attachments and says review is in progress | Google's decision or requested amendments; no approval is claimed |

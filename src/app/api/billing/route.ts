@@ -70,8 +70,7 @@ export const POST = route(async (req) => {
     if (!process.env.PADDLE_DISCOUNT_FOUNDING)
       throw new AppError('The first-year founding discount is not configured.', 503);
     const result = await db.rpc('reserve_founding', { p_user: user.id, p_price: price });
-    if (result.error || !result.data)
-      throw new AppError(result.error?.message || 'Founding offer is unavailable.', 409);
+    if (result.error || !result.data) throw new AppError('Founding offer is unavailable.', 409);
     checkoutId = result.data;
     const existing = checked(
       await db

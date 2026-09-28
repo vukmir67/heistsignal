@@ -9,13 +9,14 @@ const other = randomUUID();
 beforeAll(async () => {
   db = new PGlite({ extensions: { pgcrypto } });
   await db.exec(
-    `create role anon; create role authenticated; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key,email text); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;`,
+    `create role anon; create role authenticated; create role service_role bypassrls; create schema auth; create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}'); create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;`,
   );
   for (const file of [
     '202609050001_initial.sql',
     '202609060002_transactions.sql',
     '202609060003_checkout_capacity.sql',
     '202609090004_embedded_retention.sql',
+    '202609280005_security.sql',
   ])
     await db.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'));
   await db.query('insert into auth.users(id,email) values($1,$2),($3,$4)', [
@@ -29,6 +30,73 @@ afterAll(async () => {
   await db.close();
 });
 describe('PostgreSQL migrations and protected business transactions', () => {
+  it('shares atomic request limits, isolates keys and resets expired windows', async () => {
+    const key = 'a'.repeat(64),
+      otherKey = 'b'.repeat(64);
+    for (const expected of [true, true, false, false]) {
+      const result = await db.query<{ allowed: boolean }>(
+        'select consume_request_limit($1,2,60) as allowed',
+        [key],
+      );
+      expect(result.rows[0].allowed).toBe(expected);
+    }
+    expect(
+      (
+        await db.query<{ allowed: boolean }>('select consume_request_limit($1,2,60) as allowed', [
+          otherKey,
+        ])
+      ).rows[0].allowed,
+    ).toBe(true);
+    await db.query(
+      "update request_limit_buckets set expires_at=now()-interval '1 second' where key=$1",
+      [key],
+    );
+    expect(
+      (
+        await db.query<{ allowed: boolean }>('select consume_request_limit($1,2,60) as allowed', [
+          key,
+        ])
+      ).rows[0].allowed,
+    ).toBe(true);
+    for (const role of ['anon', 'authenticated']) {
+      await db.exec(`set role ${role}`);
+      try {
+        await expect(db.query('select consume_request_limit($1,2,60)', [key])).rejects.toThrow(
+          /permission denied/,
+        );
+      } finally {
+        await db.exec('reset role');
+      }
+    }
+  });
+  it('records signup acceptance once and prevents browser profile/acceptance writes', async () => {
+    const id = randomUUID();
+    await db.query('insert into auth.users(id,email,raw_user_meta_data) values($1,$2,$3)', [
+      id,
+      'accepted@example.test',
+      { accepted_policies: true, terms_version: '2026-09-28', privacy_version: '2026-09-28' },
+    ]);
+    await db.query("update auth.users set raw_user_meta_data='{}' where id=$1", [id]);
+    expect(
+      (await db.query('select user_id from policy_acceptances where user_id=$1', [id])).rows,
+    ).toEqual([{ user_id: id }]);
+    await db.exec('grant usage on schema public,auth to authenticated');
+    await db.query("select set_config('request.jwt.claim.sub',$1,false)", [id]);
+    await db.exec('set role authenticated');
+    try {
+      expect((await db.query('select user_id from policy_acceptances')).rows).toEqual([
+        { user_id: id },
+      ]);
+      await expect(db.exec("update profiles set name='bypassed'")).rejects.toThrow(
+        /permission denied/,
+      );
+      await expect(db.exec("update policy_acceptances set terms_version='forged'")).rejects.toThrow(
+        /permission denied/,
+      );
+    } finally {
+      await db.exec('reset role');
+    }
+  });
   it('expires copied source timestamps, not the publication date or wrapper creation date', async () => {
     const old = new Date(Date.now() - 31 * 86400000).toISOString();
     const fresh = new Date().toISOString();

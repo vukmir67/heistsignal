@@ -3,10 +3,13 @@ import { authClient } from '@/lib/supabase/server';
 import { route, jsonBody } from '@/lib/http';
 import { AppError } from '@/lib/auth';
 import { isDemo } from '@/lib/env';
+import { limitAuthentication } from '@/lib/rate-limit';
+import { legalVersion } from '@/lib/legal';
 const schema = z.object({
   action: z.enum(['login', 'signup', 'logout']),
-  email: z.email().optional(),
+  email: z.email().max(254).optional(),
   password: z.string().min(10, 'Use at least 10 characters.').max(128).optional(),
+  accepted_policies: z.boolean().optional(),
 });
 export const POST = route(async (req) => {
   if (isDemo())
@@ -15,6 +18,9 @@ export const POST = route(async (req) => {
       503,
     );
   const input = schema.parse(await jsonBody(req));
+  if (input.action === 'signup' && input.accepted_policies !== true)
+    throw new AppError('Please accept the Terms and Privacy Notice before creating an account.');
+  await limitAuthentication(input.action, input.email);
   const db = await authClient();
   if (input.action === 'logout') {
     const { error } = await db.auth.signOut();
@@ -29,6 +35,11 @@ export const POST = route(async (req) => {
           email: input.email,
           password: input.password,
           options: {
+            data: {
+              accepted_policies: true,
+              terms_version: legalVersion,
+              privacy_version: legalVersion,
+            },
             emailRedirectTo: `${process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin}/auth/callback`,
           },
         });
