@@ -35,7 +35,8 @@ export const POST = route(async (req) => {
       secret: enrolled.data.totp.secret,
     };
   }
-  if (!factors.totp.some((f) => f.id === input.factor_id))
+  // `totp` contains only verified factors; initial enrollment is returned in `all`.
+  if (!factors.all.some((f) => f.id === input.factor_id && f.factor_type === 'totp'))
     throw new AppError('Authenticator not found.', 403);
   const { error } = await db.auth.mfa.challengeAndVerify({
     factorId: input.factor_id,

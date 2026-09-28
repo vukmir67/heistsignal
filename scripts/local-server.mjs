@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { once } from 'node:events';
 const require = createRequire(import.meta.url);
-export async function startLocalServer(env = {}) {
+export async function startLocalServer(env = {}, { localOrigin = false } = {}) {
   const probe = createServer();
   probe.listen(0, '127.0.0.1');
   await once(probe, 'listening');
@@ -31,6 +31,12 @@ export async function startLocalServer(env = {}) {
           ? { NODE_USE_SYSTEM_CA: process.env.NODE_USE_SYSTEM_CA ?? '1' }
           : {}),
         ...env,
+        ...(localOrigin
+          ? {
+              APP_ORIGIN: `http://127.0.0.1:${port}`,
+              NEXT_PUBLIC_APP_URL: `http://127.0.0.1:${port}`,
+            }
+          : {}),
       },
       stdio: ['ignore', 'pipe', 'pipe'],
       windowsHide: true,

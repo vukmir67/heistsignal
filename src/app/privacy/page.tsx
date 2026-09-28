@@ -85,6 +85,14 @@ export default function Privacy() {
         Provider logs and backups follow provider settings; retained copies may take longer to
         expire and are not ordinary workspace access.
       </p>
+      <p>
+        The operator also keeps encrypted database recovery copies with a maximum 24-hour usable
+        window, shortened when needed to respect source-data expiry. Expired copies are refused for
+        restoration and scheduled for deletion. Local backup and deletion tasks depend on the
+        operator’s computer being online; if it is offline, cleanup resumes when it next runs.
+        Restored databases remain isolated until expired sources and post-backup account deletions
+        have been reconciled.
+      </p>
       <h2>Your rights and requests</h2>
       <p>
         Contact the operator from your registered email for access, export, correction, deletion,

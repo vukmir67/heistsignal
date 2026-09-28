@@ -81,9 +81,10 @@ export default function Terms() {
       <p>
         Contact the operator with the account email, issue and requested resolution. Never include
         passwords or full payment details. We aim to acknowledge complaints within eight days; any
-        shorter mandatory deadline applies. Disputes remain subject to applicable law and competent
-        courts. Mandatory protections of your residence remain available, and contacting us does not
-        prevent regulatory complaints or legal remedies.
+        shorter mandatory deadline applies. Serbian law governs these terms, subject to applicable
+        mandatory law. Disputes remain subject to competent courts. Mandatory protections of your
+        residence remain available, and contacting us does not prevent regulatory complaints or
+        legal remedies.
       </p>
       <h2>Changes</h2>
       <p>

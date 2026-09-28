@@ -17,6 +17,7 @@ beforeAll(async () => {
     '202609060003_checkout_capacity.sql',
     '202609090004_embedded_retention.sql',
     '202609280005_security.sql',
+    '202609280006_policy_revision.sql',
   ])
     await db.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'));
   await db.query('insert into auth.users(id,email) values($1,$2),($3,$4)', [
@@ -95,6 +96,30 @@ describe('PostgreSQL migrations and protected business transactions', () => {
       );
     } finally {
       await db.exec('reset role');
+    }
+  });
+  it('distinguishes published policy revisions and rejects mismatched or invented versions', async () => {
+    for (const [terms, privacy, accepted] of [
+      ['2026-09-28', '2026-09-28', true],
+      ['2026-09-28.1', '2026-09-28.1', true],
+      ['2026-09-28.1', '2026-09-28', false],
+      ['invented', 'invented', false],
+    ] as const) {
+      const id = randomUUID();
+      await db.query('insert into auth.users(id,email,raw_user_meta_data) values($1,$2,$3)', [
+        id,
+        'revision@example.test',
+        { accepted_policies: true, terms_version: terms, privacy_version: privacy },
+      ]);
+      const evidence = (
+        await db.query(
+          'select terms_version,privacy_version from policy_acceptances where user_id=$1',
+          [id],
+        )
+      ).rows;
+      expect(evidence).toEqual(
+        accepted ? [{ terms_version: terms, privacy_version: privacy }] : [],
+      );
     }
   });
   it('expires copied source timestamps, not the publication date or wrapper creation date', async () => {

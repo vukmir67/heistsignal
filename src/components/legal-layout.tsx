@@ -9,6 +9,7 @@ export function OperatorContact() {
       {operator.name}, operator of HeistSignal. Contact:{' '}
       <a href={`mailto:${operator.email}`}>{operator.email}</a>.
       {operator.address && <> Address: {operator.address}.</>}
+      <> Operator status: {operator.status}.</>
       {operator.registration && <> Registration: {operator.registration}.</>}
     </p>
   );

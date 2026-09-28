@@ -1,0 +1,68 @@
+{
+  "scope": "Public published terms only; account-specific acceptance/signature not inferred",
+  "entries": [
+    {
+      "name": "supabase-terms",
+      "url": "https://supabase.com/terms",
+      "retrievedAt": "2026-09-28T17:42:44.736Z",
+      "sha256": "71bcf53fd28b4df334e5fbeb6bba48cde7714d757cad9e393810187f00bac7bd",
+      "bytes": 126954
+    },
+    {
+      "name": "supabase-dpa",
+      "url": "https://supabase.com/legal/customer-resources/data-processing-addendum",
+      "retrievedAt": "2026-09-28T17:42:44.737Z",
+      "sha256": "60b6a3ee1d957143c992f23d0c4dcd0b2d3bf001eb341984bb95329df5ed0a6a",
+      "bytes": 105997
+    },
+    {
+      "name": "supabase-subprocessors",
+      "url": "https://supabase.com/legal/customer-resources/subprocessor-list",
+      "retrievedAt": "2026-09-28T17:42:44.733Z",
+      "sha256": "1963e864269c860a5a1b52e7caff95074d8f65021919856344264d99dfae9091",
+      "bytes": 63139
+    },
+    {
+      "name": "render-terms",
+      "url": "https://render.com/terms",
+      "retrievedAt": "2026-09-28T17:42:45.187Z",
+      "sha256": "94a01f0938cd862f46ca1789cac8d4ce23cc3f55e253d8e8b58ec5fe13cb60ab",
+      "bytes": 301923
+    },
+    {
+      "name": "render-dpa",
+      "url": "https://render.com/dpa",
+      "retrievedAt": "2026-09-28T17:42:45.207Z",
+      "sha256": "f92b17a261b6e7302d1563ead5cef14ae1e92ab614d6ab600fd330038dc64ed0",
+      "bytes": 482020
+    },
+    {
+      "name": "cloudflare-terms",
+      "url": "https://www.cloudflare.com/terms/",
+      "retrievedAt": "2026-09-28T17:42:45.654Z",
+      "sha256": "07e1b81fbe751a9618e663de1e4433a46e9f0995f38a2fe22efe191082134a91",
+      "bytes": 315182
+    },
+    {
+      "name": "cloudflare-dpa",
+      "url": "https://www.cloudflare.com/cloudflare-customer-dpa/",
+      "retrievedAt": "2026-09-28T17:42:45.322Z",
+      "sha256": "c7b1ee400937984613522462e448ef704b7130082e813f860aefd1a3576b0540",
+      "bytes": 339155
+    },
+    {
+      "name": "resend-terms",
+      "url": "https://resend.com/legal/terms-of-service",
+      "retrievedAt": "2026-09-28T17:42:45.245Z",
+      "sha256": "d9286228dcf7752f88883283a3798f0dfebbbe178559daa07c791a5fc50c44bf",
+      "bytes": 224399
+    },
+    {
+      "name": "resend-dpa",
+      "url": "https://resend.com/legal/dpa",
+      "retrievedAt": "2026-09-28T17:42:45.842Z",
+      "sha256": "ba88da28d11c452c2c67627e0f72a00539340a583ad6aa1017258c67b1f562b1",
+      "bytes": 264497
+    }
+  ]
+}

@@ -11,7 +11,7 @@
 
 ## Remaining verification and external dependencies
 
-The September 28 security/legal hardening is documented in `SECURITY-AND-LEGAL.md`. Application controls and public notices are implemented; this does not establish legal certification. Verified operator postal/registration disclosures, provider agreements and transfer assessments, operator-account MFA/recovery, an independent penetration test and disposable-account application MFA lifecycle remain outstanding alongside the items below.
+The September 28 follow-up added operator-confirmed Serbian address/natural-person disclosures, a documented current provider-terms/legal review (`LEGAL-REVIEW.md`), an encrypted native backup/restore drill (`BACKUP-RESTORE.md`) and a successful disposable-account real-provider application MFA lifecycle. These do not establish legal certification, business registration, account-specific signed-contract evidence, complete transfer safeguards, owner/provider-account MFA or independent penetration testing. Those external matters remain explicit.
 
 | Item | Current evidence | Next required result |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ The September 28 security/legal hardening is documented in `SECURITY-AND-LEGAL.m
 | Recovery email end to end | One live email was received September 28, and its link successfully reached the reset form in the requesting browser; automated security tests passed | A disposable account completes an actual password change and signs in; the owner's password was not changed |
 | Registration after hosting migration | Prior successful signup is user-reported; no fresh signup was performed after cutover | Confirm a new disposable test account through an actually delivered email without disabling confirmation |
 | Registrar contact | September 10 verification email found; Namecheap now rejects its link as already used or expired; management requires a login | Registrar dashboard confirms contact verification or issues a fresh verification link; expired-link output does not establish which state applies |
-| Restore readiness | Supabase dashboard explicitly says Free does not include project backups; retention tests and the recovery procedure are available | A usable backup strategy and isolated restore drill, with expired-data cleanup before public access; no backup plan was purchased |
+| Restore readiness | Encrypted 48-table native export/restore, exact counts, RLS, deletion reconciliation and expired-source cleanup passed; limited Windows tasks refresh every six hours and prune hourly | Verify second-device/key recovery and replacement-project Auth/configuration before claiming full disaster recovery; current copies expire within 24 hours and tasks require an online logged-in PC |
 | Hosted reliability | Successful observed cycles September 27–28 | Continued healthy cycles, quota and free-resource usage; idle cold starts remain a Free-plan limitation |
 
 ## Optional features outside the free launch

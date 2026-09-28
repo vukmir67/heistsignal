@@ -1,8 +1,8 @@
 # Data requests and recovery procedure
 
-These are operator procedures, not evidence that a backup or account-deletion drill has been completed. No accounts or live data were deleted while preparing this document.
+These are operator procedures. The September 28 follow-up completed an encrypted export and native isolated restore/deletion/retention drill; see `BACKUP-RESTORE.md` for evidence and limits. No existing owner/customer account or production data was deleted for that drill. One separately created synthetic MFA account was removed after its bounded test.
 
-September 28 dashboard check: Supabase explicitly reports that the current Free plan does not include project backups. No backup upgrade was activated. There is currently no verified restorable database copy; source code in Git does not cover this gap.
+September 28 dashboard check: Supabase explicitly reports that the current Free plan does not include project backups. No upgrade was activated. A DPAPI-protected encrypted operator copy now has a verified native restore, with a maximum 24-hour usable window and limited local scheduled refresh/cleanup. It is not device-loss recovery or verified replacement-project Auth migration.
 
 ## Account access, export and deletion requests
 
@@ -26,7 +26,7 @@ Do not delete shared video/channel/topic records when deleting one user's accoun
 6. Check actual backup/export destinations, encryption, access and retention in the provider account. Do not create indefinite raw YouTube-data archives or claim a backup policy from the application cleanup schedule. If no usable backup exists, document that limitation; do not purchase a backup plan under the free-only instruction.
 7. Verify SMTP redirect/template settings, live-mode configuration, API restrictions and the canonical public origin. Enable exactly one hosted collector, verify a completed application job as well as cron dispatch, and recheck data quality before reopening access.
 
-Repository code is retained in the private Git repository; this does not back up user data or database state. Existing PGlite database tests verify retention behavior in isolation, not a production restore or provider backup policy. Cascade relationships were inspected in the migrations; a real account-deletion drill remains unverified.
+Repository code is retained in the private Git repository; this alone does not back up user data. PGlite tests and the new native isolated restore validate retention/cascades. The provider MFA test deleted only its newly created synthetic account and confirmed consent-row cascade; existing customer deletion requests still require exact identity/subscription checks.
 
 ## Normal read-only checks
 

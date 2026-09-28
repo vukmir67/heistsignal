@@ -44,7 +44,7 @@ beforeEach(() => {
     error: null,
   });
   mocks.aal.mockResolvedValue({ data: { currentLevel: 'aal1' }, error: null });
-  mocks.factors.mockResolvedValue({ data: { totp: [] }, error: null });
+  mocks.factors.mockResolvedValue({ data: { totp: [], all: [] }, error: null });
   mocks.password.mockResolvedValue({ data: { user: { id: 'admin' } }, error: null });
   mocks.enroll.mockResolvedValue({
     data: { id: factor, totp: { qr_code: '<svg/>', secret: 'test-secret' } },
@@ -74,7 +74,10 @@ it('requires the current password before enrolling and never replaces a verified
   expect((await POST(request({ action: 'enroll', password: 'wrong' }))).status).toBe(401);
   expect(mocks.enroll).not.toHaveBeenCalled();
   mocks.factors.mockResolvedValue({
-    data: { totp: [{ id: factor, status: 'verified' }] },
+    data: {
+      totp: [{ id: factor, status: 'verified' }],
+      all: [{ id: factor, status: 'verified', factor_type: 'totp' }],
+    },
     error: null,
   });
   expect((await POST(request({ action: 'enroll', password: 'test-password' }))).status).toBe(409);
@@ -86,10 +89,20 @@ it('verifies only a factor returned by the provider for this account', async () 
   ).toBe(403);
   expect(mocks.verify).not.toHaveBeenCalled();
   mocks.factors.mockResolvedValue({
-    data: { totp: [{ id: factor, status: 'verified' }] },
+    data: { totp: [], all: [{ id: factor, status: 'unverified', factor_type: 'totp' }] },
     error: null,
   });
   const response = await POST(request({ action: 'verify', factor_id: factor, code: '123456' }));
   expect(response.status).toBe(200);
   expect(mocks.verify).toHaveBeenCalledWith({ factorId: factor, code: '123456' });
+});
+it('rejects a non-TOTP factor even if it belongs to this account', async () => {
+  mocks.factors.mockResolvedValue({
+    data: { totp: [], all: [{ id: factor, factor_type: 'phone', status: 'verified' }] },
+    error: null,
+  });
+  expect(
+    (await POST(request({ action: 'verify', factor_id: factor, code: '123456' }))).status,
+  ).toBe(403);
+  expect(mocks.verify).not.toHaveBeenCalled();
 });

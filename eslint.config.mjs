@@ -10,6 +10,7 @@ export default defineConfig([
     'coverage/**',
     '.redesign/**',
     '.codex/**',
+    '.ops/',
     'brief-stage/**',
     'scripts-stage/**',
   ]),
