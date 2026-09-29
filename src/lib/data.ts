@@ -50,7 +50,7 @@ export const getDataset = cache(async (): Promise<Dataset> => {
   if (!user) return empty;
   try {
     const db = adminClient();
-    const { plan } = await getEntitlement(user.id);
+    const { plan, reviewUntil } = await getEntitlement(user.id);
     const [signalsResult, tracksResult, watchesResult, usageResult] = await Promise.all([
       db.rpc('latest_signals', {}),
       db.from('tracked_channels').select('*').eq('user_id', user.id),
@@ -69,7 +69,7 @@ export const getDataset = cache(async (): Promise<Dataset> => {
     const watches = checked(watchesResult) || [];
     checked(usageResult);
     let allowed = signals.map((s) => s.topic_id);
-    if (plan === 'free') {
+    if (plan === 'free' && !reviewUntil) {
       allowed =
         checked(
           await db.rpc('daily_topics', {
@@ -112,6 +112,7 @@ export const getDataset = cache(async (): Promise<Dataset> => {
       channels: channels || [],
       updated_at: updated,
       plan,
+      reviewUntil,
       generation_limit: PLANS[plan].generations,
       usage: usageResult.count || 0,
       total_signals: signals.length,

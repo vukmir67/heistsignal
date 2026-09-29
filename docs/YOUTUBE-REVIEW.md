@@ -2,6 +2,7 @@
 
 Status: Submitted September 27, 2026 through the YouTube Data API Services form. Google displayed a successful email-sent confirmation. No amendment approval has been received or is claimed. The preparation notes below preserve the state and proposed answers before submission and may be historical.
 Update September 28: the owner supplied Google's email acknowledging the project information and attachments and stating the compliance review is in progress. No additional information was requested in that message. This is receipt/review acknowledgment, not approval.
+Update September 29: the owner supplied a new email screenshot requesting a complete screencast/video showing trend review, topic saving and public competitor tracking, including end results, within seven business days. This supersedes the September 28 information-request status. The current signed-in production account was verified as Free; Saved ideas visibly requires Creator or above. No complete recording, full-feature reviewer account, reply transmission or Google approval is claimed. See [the September 29 evidence plan and response draft](YOUTUBE-SCREENCAST-2026-09-29.md).
 This document describes current code, not a certification of compliance.
 
 ## Current external access — 2026-09-14

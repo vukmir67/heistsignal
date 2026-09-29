@@ -31,8 +31,8 @@ export const POST = route(async (req) => {
     return { tracked: input.tracked, is_demo: true };
   }
   const user = await requireUser();
-  const { plan } = await getEntitlement(user.id);
-  if (!PLANS[plan].watchlists)
+  const { plan, reviewUntil } = await getEntitlement(user.id);
+  if (!PLANS[plan].watchlists && !reviewUntil)
     throw new AppError('Topic watchlists are available on Creator and above.', 403);
   const db = adminClient();
   checked(

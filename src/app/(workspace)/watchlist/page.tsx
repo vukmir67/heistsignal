@@ -82,13 +82,17 @@ export default async function Watchlist() {
           <EmptyState
             title="A good idea deserves a second look."
             body={
-              data.plan === 'free' && data.mode === 'live'
+              data.plan === 'free' && data.mode === 'live' && !data.reviewUntil
                 ? 'Topic watchlists are included in Creator and above.'
                 : 'Track a topic from the radar to follow its score, momentum, and competition here.'
             }
-            href={data.plan === 'free' && data.mode === 'live' ? '/billing' : '/radar'}
+            href={
+              data.plan === 'free' && data.mode === 'live' && !data.reviewUntil
+                ? '/billing'
+                : '/radar'
+            }
             label={
-              data.plan === 'free' && data.mode === 'live'
+              data.plan === 'free' && data.mode === 'live' && !data.reviewUntil
                 ? 'Explore plans'
                 : 'Find a topic to track'
             }

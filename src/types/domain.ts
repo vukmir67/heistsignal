@@ -78,6 +78,7 @@ export type Dataset = {
   tracked_channel_ids: string[];
   watched_topic_ids: string[];
   plan: Plan;
+  reviewUntil?: string;
   usage: number;
   generation_limit: number;
   total_signals: number;

@@ -32,12 +32,14 @@ export function Shell({
   admin = false,
   email,
   plan = 'pro',
+  reviewUntil,
 }: {
   children: React.ReactNode;
   demo: boolean;
   admin?: boolean;
   email?: string;
   plan?: string;
+  reviewUntil?: string;
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
@@ -187,6 +189,13 @@ export function Shell({
           </div>
         )}
         <main id="main-content" className="app-content">
+          {reviewUntil && (
+            <p className="notice">
+              Temporary YouTube review access: full radar, topic saving and up to five public
+              channels. Expires {new Date(reviewUntil).toUTCString()}. Your billing plan remains{' '}
+              {plan}.
+            </p>
+          )}
           <p className="disclaimer">
             Scores, growth rates and topic labels are HeistSignal estimates calculated from a
             limited sample of public YouTube data. They are not metrics supplied or endorsed by

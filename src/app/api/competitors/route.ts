@@ -47,13 +47,17 @@ export const POST = route(async (req) => {
     );
     return { ok: true };
   }
-  const { plan } = await getEntitlement(user.id);
+  const { plan, reviewUntil } = await getEntitlement(user.id);
+  const channelLimit = Math.max(
+    PLANS[plan].competitors,
+    reviewUntil ? PLANS.creator.competitors : 0,
+  );
   const count = await db
     .from('tracked_channels')
     .select('channel_id', { count: 'exact', head: true })
     .eq('user_id', user.id);
   checked(count);
-  if ((count.count || 0) >= PLANS[plan].competitors)
+  if ((count.count || 0) >= channelLimit)
     throw new AppError(
       'Your competitor limit has been reached. Upgrade your plan to track more channels.',
       403,
@@ -93,7 +97,7 @@ export const POST = route(async (req) => {
   const added = await db.rpc('add_competitor', {
     p_user: user.id,
     p_channel: stored.id,
-    p_limit: PLANS[plan].competitors,
+    p_limit: channelLimit,
   });
   if (added.error)
     throw new AppError('Unable to add a competitor. Check your plan allowance or try later.', 403);

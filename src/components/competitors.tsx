@@ -63,7 +63,9 @@ export function CompetitorsView({ data }: { data: Dataset }) {
           <p>Their latest uploads, their breakout topics, and your next opening.</p>
         </div>
         <span className="tag">
-          {tracked.length} / {PLANS[data.plan].competitors} CHANNELS
+          {tracked.length} /{' '}
+          {Math.max(PLANS[data.plan].competitors, data.reviewUntil ? PLANS.creator.competitors : 0)}{' '}
+          CHANNELS
         </span>
       </div>
       <form

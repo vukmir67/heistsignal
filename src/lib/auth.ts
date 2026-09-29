@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { authClient, adminClient, checked } from './supabase/server';
 import { isDemo } from './env';
 import { activePlan } from '@/config/plans';
+import { reviewAccessUntil } from '@/config/review-access';
 import type { Plan } from '@/types/domain';
 export class AppError extends Error {
   constructor(
@@ -60,7 +61,11 @@ export async function requireAdmin() {
 export const getEntitlement = cache(
   async (
     userId: string,
-  ): Promise<{ plan: Plan; subscription: Awaited<ReturnType<typeof loadSubscription>> }> => {
+  ): Promise<{
+    plan: Plan;
+    reviewUntil?: string;
+    subscription: Awaited<ReturnType<typeof loadSubscription>>;
+  }> => {
     const subscription = await loadSubscription(userId);
     return {
       plan: activePlan(
@@ -69,6 +74,7 @@ export const getEntitlement = cache(
         subscription?.current_period_end,
       ),
       subscription,
+      reviewUntil: reviewAccessUntil(userId, process.env.YOUTUBE_REVIEW_ACCESS),
     };
   },
 );
