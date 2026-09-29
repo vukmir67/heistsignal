@@ -1,5 +1,9 @@
 # YouTube screencast request — September 29, 2026
 
+## Sent follow-up — September 29, 15:27 Serbia time
+
+Following the owner's instruction to finish, the current English reply and the 1,626K video attachment were sent in the existing YouTube API Services review thread. The latest request was independently checked in Gmail: September 29 at 09:30, sender/reply recipient `youtube-disputes+0rqzu4k6cd5jz1n@google.com`. Gmail confirmed **Message sent**, and the sent message visibly includes `heistsignal-youtube-live-review.mp4`. Local proof: `.ops/youtube-review-live-2026-09-29-final/google-reply-sent.png`. No reviewer credentials, provider secrets or extra recipients were supplied. The earlier unsent/pending statements below are historical. Google acceptance/compliance approval remains pending.
+
 ## Completed production follow-up — supersedes earlier pending status below
 
 The owner approved ten days of review access for the existing confirmed account. Commit `2311c11aa00820f9d9ff95d197269e7f9586db9d` passed [CI run 36571343309](https://github.com/vukmir67/heistsignal/actions/runs/36571343309). Render deployment `dep-datraoqd0e5s73d84iqg` became Live at 12:57:48 UTC. The grant expires October 9 at 12:53:49 UTC (14:53 in Serbia). Billing remains Free; generation, subscription, administrator and authentication permissions are unchanged.
