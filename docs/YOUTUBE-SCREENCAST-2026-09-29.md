@@ -1,5 +1,34 @@
 # YouTube screencast request — September 29, 2026
 
+## Completed production follow-up — supersedes earlier pending status below
+
+The owner approved ten days of review access for the existing confirmed account. Commit `2311c11aa00820f9d9ff95d197269e7f9586db9d` passed [CI run 36571343309](https://github.com/vukmir67/heistsignal/actions/runs/36571343309). Render deployment `dep-datraoqd0e5s73d84iqg` became Live at 12:57:48 UTC. The grant expires October 9 at 12:53:49 UTC (14:53 in Serbia). Billing remains Free; generation, subscription, administrator and authentication permissions are unchanged.
+
+Actual local evidence: `.ops/youtube-review-live-2026-09-29-final/heistsignal-youtube-live-review.mp4`. H.264, 1346×538, silent, decoded duration **4:40.05**, 1,664,834 bytes. SHA-256: `6afe17ea9d5d9eb644fd9c14529878bb2c6ea0687027c36d90e6be9adcd48126`. Full decoding passed and an extracted frame was visually inspected. It repeats 22 real browser captures at 20 output frames/second: **a sampled walkthrough with stationary gaps, not continuous motion capture**. Intermittent browser capture failures prevented recording every transition. Actual request/before/after and reload states are present; no synthetic demo or provider console is used.
+
+Approximate source timestamps (encoding may shift them slightly): 00:00 live overview and temporary-access notice; 00:29 Radar; 00:34 search; 01:46 persisted Trailer Analysis; 02:10–02:35 public Aladin GTA 6 addition and persisted results (3 videos, 2 breakouts, 2 topics); 02:54–03:20 search/topic metrics/source links; 03:32–03:48 save Map & World Details and reload the two saved topics; 04:10–04:34 add Mo'din and reload (9 videos, 2 breakouts, 4 topics, 3/5 tracked channels); 04:37 public Privacy. The existing MrBeast preference was preserved.
+
+Validation: 115 application/database tests plus 13 operations tests, lint/typecheck, both production builders, 41 HTTP checks and application CI passed. Live topic/channel persistence was verified. The review notice wraps at an observed 375px mobile viewport without document overflow. A requested tablet override returned the same observed width, so no new tablet-width verification is claimed; prior demo QA covered desktop/390/768px. Inspected console warnings were browser-extension warnings, with no application error. No animation changed; reduced-motion emulation is unavailable.
+
+**No Google upload or reply was sent.** Google acceptance of this sampled walkthrough and compliance/derived-metric approval remain external decisions. The following original notes are retained as historical prerequisites.
+
+### Current English reply draft — attach the actual file before sending
+
+Hello YouTube API Services Review Team,
+
+Thank you for your request for additional evidence for HeistSignal, project nice-particle-507911-i9 (156491343701).
+
+Please review the accompanying video, heistsignal-youtube-live-review.mp4, showing the live client at https://heistsignal.online. It demonstrates reviewing/searching trends and public source metadata, saving topics and checking persistence after reload, and adding public competitor channels with their collected uploads, breakout counts and topic coverage.
+
+The video is a silent sampled browser walkthrough with stationary gaps, rather than continuous motion capture. It uses real live data and records the actions and resulting pages. Approximate timestamps: trends 00:29 and 02:54; saving/reload 03:32–03:48; public competitor addition/results 02:10–02:35 and 04:10–04:34. Temporary research access is disclosed and the billing plan remains Free.
+
+HeistSignal uses public YouTube Data API metadata. It requests no Google OAuth permissions or private YouTube data, does not download/rehost videos or collect YouTube passwords, and links source videos to YouTube. Research scores and estimates are labeled as HeistSignal calculations rather than YouTube-supplied or endorsed metrics. We request your determination regarding these derived features and do not assert prior approval.
+
+Policies: https://heistsignal.online/privacy and https://heistsignal.online/terms. We seek to complete the compliance review while retaining the current quota allocation; this response does not request a quota increase. Please let us know if a continuous screencast or further evidence is required. This email remains the preferred review contact.
+
+Regards,
+Ognjen Vukmir — HeistSignal
+
 Implementation update: the owner requested enabling the functions and recording tool. A server-only, expiring, single-account review entitlement is implemented and tested locally; it preserves billing, generation and administrator permissions. It is not configured/deployed yet. Automatic approval review rejected preparation of a ten-day grant for the confirmed owner account, requiring specific authorization for the recipient and duration. FFmpeg is installed locally and a 95-second segmented synthetic-demo recording was encoded and fully decoded successfully at `.ops/review-video/demo-recorder-check.mp4`. This is a tool test, not Google's requested live integration evidence. Earlier prerequisite statements below describe the state before this implementation.
 
 ## Request and verified state
