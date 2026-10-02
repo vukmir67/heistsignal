@@ -42,6 +42,7 @@ sourceUrl.searchParams.set('sslrootcert', path.join(root, 'supabase', 'prod-ca-2
 const source = new pg.Client({
   connectionString: sourceUrl.toString(),
   connectionTimeoutMillis: 15000,
+  query_timeout: 30000,
   application_name: 'heistsignal-backup-readonly',
   statement_timeout: 120000,
 });
@@ -68,6 +69,7 @@ function run(executable, args = [], env = process.env, input, max = 64 * 1024 * 
       cwd: root,
       env,
       windowsHide: true,
+      timeout: 180000,
       stdio: ['pipe', 'pipe', 'pipe'],
     });
     const chunks = [];
@@ -156,7 +158,7 @@ async function removeDrill() {
   const resolved = path.resolve(drill);
   assert.equal(path.dirname(resolved), drillRoot);
   assert.match(path.basename(resolved), /^drill-[0-9a-f-]{36}$/);
-  await rm(resolved, { recursive: true, force: true });
+  await rm(resolved, { recursive: true, force: true, maxRetries: 15, retryDelay: 200 });
 }
 async function counts(client, tables) {
   const result = {};
@@ -326,6 +328,8 @@ try {
       user: 'postgres',
       password,
       database: 'postgres',
+      connectionTimeoutMillis: 10000,
+      query_timeout: 30000,
     });
     await local.connect();
     await local.query('create database restore_drill');
@@ -336,6 +340,8 @@ try {
       user: 'postgres',
       password,
       database: 'restore_drill',
+      connectionTimeoutMillis: 10000,
+      query_timeout: 30000,
     });
     await local.connect();
     for (const role of envelope.header.roles)
@@ -392,14 +398,16 @@ try {
       'expired_source_copy',
     ];
     for (const name of sensitive) {
+      console.log(`Checking restored RPC protection: ${name}`);
       const rows = (
         await local.query(
           "select p.oid::regprocedure::text as signature,has_function_privilege('anon',p.oid,'execute') as anon,has_function_privilege('authenticated',p.oid,'execute') as authenticated from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname=$1",
           [name],
         )
       ).rows;
-      assert.ok(rows.length > 0, 'Expected privileged function is missing.');
-      for (const row of rows) assert.ok(!row.anon && !row.authenticated);
+      assert.ok(rows.length > 0, `Expected privileged function is missing: ${name}.`);
+      for (const row of rows)
+        assert.ok(!row.anon && !row.authenticated, `Unexpected browser execute grant: ${name}.`);
     }
     stage = 'restored deletion reconciliation';
     const active = (await source.query('select id from auth.users')).rows.map((r) => r.id);
@@ -504,8 +512,17 @@ try {
       process.exitCode = 1;
     }
   }
-  if (drill && !started) await removeDrill();
-  console.log(
-    'Cleanup: isolated restore is stopped/removed when successfully created; encrypted backup retained until expiry.',
-  );
+  let drillRemoved = !drill;
+  if (drill && !started)
+    try {
+      await removeDrill();
+      drillRemoved = true;
+    } catch {
+      console.error('Restore files could not be removed; inspect the private drill folder.');
+      process.exitCode = 1;
+    }
+  if (drillRemoved)
+    console.log(
+      'Cleanup: isolated restore is stopped/removed when successfully created; encrypted backup retained until expiry.',
+    );
 }
