@@ -6,7 +6,7 @@
 - Confirmed-email signup, dashboard, radar, source-linked research, competitors, profile settings and downloadable research briefs. Free limits and paid access rules remain in force.
 - Content Studio AI is active on the hosted service. An owner-generated pack was saved, reopened and charged against the Free allowance on October 1. AI clustering is disabled. The restricted provider key needs rotation within its 30-day lifetime; see `OPERATIONS.md`.
 - The YouTube API Services compliance review was completed September 30. Google's response said no further action was required at that time; it did not grant a quota increase or specific derived-metric approval.
-- Hosted collection remains healthy in the October 2 read-only report: 36 successful jobs in 72 hours, ten topic signals with none older than 12 hours, and 4,157 recent videos. Of these, 4,008 have at least three samples, 149 have two, none have zero or one, and one is older than six hours. The largest collection gap in the last 72 hours is about two hours. This measures coverage, not predictive accuracy.
+- Hosted collection remains healthy in the October 2 read-only report: 36 successful jobs in 72 hours, ten topic signals with none older than 12 hours, and a largest collection gap of about two hours. After the first new collector cycle, 4,376 recent videos were present: 4,149 with at least three samples, 222 newly discovered with one, and five with two. One video was older than six hours. This measures coverage, not predictive accuracy.
 - Password recovery uses confirmed email and a short-lived, session-bound reset grant. Paid checkout controls remain disabled while Paddle is unconfigured.
 
 ## Work in this audit
