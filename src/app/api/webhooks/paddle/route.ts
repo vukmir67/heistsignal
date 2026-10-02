@@ -68,6 +68,18 @@ export async function POST(req: Request) {
         p_cancel: event.data.scheduled_change?.action === 'cancel',
       }),
     );
+    if (
+      event.event_type === 'subscription.created' &&
+      event.data.status === 'active' &&
+      event.data.transaction_id
+    )
+      checked(
+        await db.rpc('complete_paid_checkout', {
+          p_user: subscription.user_id,
+          p_customer: event.data.customer_id,
+          p_transaction: event.data.transaction_id,
+        }),
+      );
     return NextResponse.json({ received: true, applied: result });
   } catch {
     return NextResponse.json(

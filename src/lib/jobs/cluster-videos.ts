@@ -77,6 +77,8 @@ export async function clusterVideos(videos: DbVideo[], gameId: string, timestamp
       : [];
   });
   for (let i = 0; i < links.length; i += 100)
-    checked(await db.from('topic_videos').upsert(links.slice(i, i + 100)));
+    checked(
+      await db.from('topic_videos').upsert(links.slice(i, i + 100), { onConflict: 'video_id' }),
+    );
   return { clustered: links.length, ai_assisted: assisted.size };
 }

@@ -381,6 +381,7 @@ try {
       'add_competitor',
       'reserve_founding',
       'sync_subscription',
+      'complete_paid_checkout',
       'latest_signals',
       'retain_youtube_data',
       'complete_generation',

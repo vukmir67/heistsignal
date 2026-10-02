@@ -5,7 +5,12 @@ import { AppError } from '@/lib/auth';
 import { isDemo } from '@/lib/env';
 import { clusterVideos } from './cluster-videos';
 import { recalculate } from './recalculate';
-import { collectionCapacity, collectionPages, selectCollectionIds } from './selection';
+import {
+  channelsNeedingRefresh,
+  collectionCapacity,
+  collectionPages,
+  selectCollectionIds,
+} from './selection';
 import type { DbChannel, DbVideo } from '@/types/database';
 export async function ingest(kind: 'discovery' | 'snapshots' = 'discovery') {
   if (isDemo()) throw new AppError('Live ingestion is disabled in demo mode.', 409);
@@ -120,9 +125,23 @@ export async function ingest(kind: 'discovery' | 'snapshots' = 'discovery') {
           .delete()
           .in('youtube_video_id', missing.slice(i, i + 100)),
       );
-    const channelSource = await yt.channels([
+    const channelIds = [
       ...new Set(videos.map((v) => v.snippet.channelId).filter((id): id is string => !!id)),
-    ]);
+    ];
+    const existingChannels: DbChannel[] = [];
+    for (let i = 0; i < channelIds.length; i += 100)
+      existingChannels.push(
+        ...(checked(
+          await db
+            .from('channels')
+            .select('*')
+            .in('youtube_channel_id', channelIds.slice(i, i + 100))
+            .eq('is_demo', false),
+        ) || []),
+      );
+    // Subscriber counts change slowly relative to video statistics. Refresh each
+    // channel daily instead of spending read quota on it every two-hour scan.
+    const channelSource = await yt.channels(channelsNeedingRefresh(channelIds, existingChannels));
     if (channelSource.length)
       checked(
         await db.from('channels').upsert(
@@ -138,21 +157,22 @@ export async function ingest(kind: 'discovery' | 'snapshots' = 'discovery') {
           { onConflict: 'youtube_channel_id' },
         ),
       );
-    const channels: DbChannel[] = [];
+    const channels = new Map(
+      existingChannels.map((channel) => [channel.youtube_channel_id, channel]),
+    );
     for (let i = 0; i < channelSource.length; i += 100)
-      channels.push(
-        ...(checked(
-          await db
-            .from('channels')
-            .select('*')
-            .in(
-              'youtube_channel_id',
-              channelSource.slice(i, i + 100).map((c) => c.id),
-            ),
-        ) || []),
-      );
+      for (const channel of checked(
+        await db
+          .from('channels')
+          .select('*')
+          .in(
+            'youtube_channel_id',
+            channelSource.slice(i, i + 100).map((c) => c.id),
+          ),
+      ) || [])
+        channels.set(channel.youtube_channel_id, channel);
     const videoRows = videos.flatMap((v) => {
-      const c = channels.find((c) => c.youtube_channel_id === v.snippet.channelId);
+      const c = channels.get(v.snippet.channelId || '');
       return c
         ? [
             {

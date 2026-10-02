@@ -18,6 +18,7 @@ beforeAll(async () => {
     '202609090004_embedded_retention.sql',
     '202609280005_security.sql',
     '202609280006_policy_revision.sql',
+    '202610010007_collection_billing_integrity.sql',
   ])
     await db.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'));
   await db.query('insert into auth.users(id,email) values($1,$2),($3,$4)', [
@@ -357,6 +358,124 @@ describe('PostgreSQL migrations and protected business transactions', () => {
       (await db.query<{ plan: string }>('select plan from subscriptions where user_id=$1', [user]))
         .rows[0].plan,
     ).toBe('pro');
+  });
+  it('keeps one current topic per video when classification changes', async () => {
+    await db.exec('BEGIN');
+    try {
+      const topics = await db.query<{ id: string }>(
+        "insert into topics(game_id,slug,name) select games.id,x.slug,x.slug from games cross join (values('reassign-a'),('reassign-b')) as x(slug) where games.slug='gta-vi' returning topics.id",
+      );
+      const channel = randomUUID();
+      const video = randomUUID();
+      await db.query('insert into channels(id,youtube_channel_id,title) values($1,$2,$3)', [
+        channel,
+        `channel-${channel}`,
+        'Reassignment test',
+      ]);
+      await db.query(
+        'insert into videos(id,youtube_video_id,channel_id,title,published_at) values($1,$2,$3,$4,now())',
+        [video, `video-${video}`, channel, 'Changed title'],
+      );
+      await db.query(
+        'insert into topic_videos(topic_id,video_id,relevance_score) values($1,$2,0.6)',
+        [topics.rows[0].id, video],
+      );
+      await db.query(
+        'insert into topic_videos(topic_id,video_id,relevance_score) values($1,$2,0.9) on conflict(video_id) do update set topic_id=excluded.topic_id,relevance_score=excluded.relevance_score',
+        [topics.rows[1].id, video],
+      );
+      expect(
+        (await db.query('select topic_id from topic_videos where video_id=$1', [video])).rows,
+      ).toEqual([{ topic_id: topics.rows[1].id }]);
+    } finally {
+      await db.exec('ROLLBACK');
+    }
+  });
+  it('removes legacy duplicate topic links before adding the unique video constraint', async () => {
+    await db.exec('BEGIN');
+    try {
+      await db.exec('drop index topic_videos_one_topic_per_video');
+      const channel = randomUUID();
+      const video = randomUUID();
+      const topics = await db.query<{ id: string }>(
+        "insert into topics(game_id,slug,name) select games.id,x.slug,x.slug from games cross join (values('legacy-a'),('legacy-b')) as x(slug) where games.slug='gta-vi' returning topics.id",
+      );
+      await db.query('insert into channels(id,youtube_channel_id,title) values($1,$2,$3)', [
+        channel,
+        `channel-${channel}`,
+        'Legacy links test',
+      ]);
+      await db.query(
+        'insert into videos(id,youtube_video_id,channel_id,title,published_at) values($1,$2,$3,$4,now())',
+        [video, `video-${video}`, channel, 'Legacy title'],
+      );
+      await db.query(
+        'insert into topic_videos(topic_id,video_id,relevance_score) values($1,$3,0.5),($2,$3,0.8)',
+        [topics.rows[0].id, topics.rows[1].id, video],
+      );
+      await db.exec(
+        readFileSync(
+          new URL(
+            '../supabase/migrations/202610010007_collection_billing_integrity.sql',
+            import.meta.url,
+          ),
+          'utf8',
+        ),
+      );
+      expect(
+        (await db.query('select topic_id from topic_videos where video_id=$1', [video])).rows,
+      ).toEqual([{ topic_id: topics.rows[1].id }]);
+    } finally {
+      await db.exec('ROLLBACK');
+    }
+  });
+  it('completes only the paid checkout identified by the subscription transaction', async () => {
+    await db.exec('BEGIN');
+    try {
+      const paid = `txn_${randomUUID()}`;
+      const otherCheckout = `txn_${randomUUID()}`;
+      const customer = `ctm_${randomUUID()}`;
+      await db.query(
+        "insert into billing_checkouts(user_id,customer_id,transaction_id,plan,price_id,is_founding) values($1,$2,$3,'creator','pri_creator',false),($1,$2,$4,'creator','pri_founding',true)",
+        [user, customer, paid, otherCheckout],
+      );
+      await db.query('select sync_subscription($1,$2,now(),$3,$4,$5,$6,$7,$8,$9)', [
+        `evt_${randomUUID()}`,
+        'subscription.created',
+        user,
+        customer,
+        `sub_${randomUUID()}`,
+        'creator',
+        'active',
+        null,
+        false,
+      ]);
+      expect(
+        (await db.query('select count(*)::int as total from billing_checkouts where completed'))
+          .rows[0],
+      ).toEqual({ total: 0 });
+      expect(
+        (
+          await db.query<{ complete_paid_checkout: boolean }>(
+            'select complete_paid_checkout($1,$2,$3)',
+            [user, customer, paid],
+          )
+        ).rows[0].complete_paid_checkout,
+      ).toBe(true);
+      expect(
+        (await db.query('select transaction_id from billing_checkouts where completed')).rows,
+      ).toEqual([{ transaction_id: paid }]);
+      expect(
+        (
+          await db.query<{ complete_paid_checkout: boolean }>(
+            'select complete_paid_checkout($1,$2,$3)',
+            [user, customer, 'txn_unrelated'],
+          )
+        ).rows[0].complete_paid_checkout,
+      ).toBe(false);
+    } finally {
+      await db.exec('ROLLBACK');
+    }
   });
   it('uses real database capacity for founding offers', async () => {
     await db.exec(

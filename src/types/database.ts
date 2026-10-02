@@ -260,6 +260,10 @@ export type Database = {
         };
         Returns: boolean;
       };
+      complete_paid_checkout: {
+        Args: { p_user: string; p_customer: string; p_transaction: string };
+        Returns: boolean;
+      };
       latest_signals: { Args: Record<string, never>; Returns: DbSignal[] };
       retain_youtube_data: { Args: Record<string, never>; Returns: undefined };
     };

@@ -6,6 +6,7 @@ export const PaddleEvent = z.object({
   data: z.object({
     id: z.string(),
     customer_id: z.string(),
+    transaction_id: z.string().nullable().optional(),
     status: z.enum(['active', 'trialing', 'past_due', 'paused', 'canceled']),
     items: z.array(z.object({ price: z.object({ id: z.string() }) })).min(1),
     current_billing_period: z.object({ ends_at: z.string() }).nullable().optional(),

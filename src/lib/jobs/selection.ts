@@ -3,6 +3,18 @@ export function collectionCapacity(remainingReads: number) {
   return Math.min(2500, Math.floor(Math.max(0, remainingReads) / 2) * 50);
 }
 
+export function channelsNeedingRefresh(
+  ids: string[],
+  known: { youtube_channel_id: string; updated_at: string }[],
+  now = Date.now(),
+) {
+  const updated = new Map(known.map((channel) => [channel.youtube_channel_id, channel.updated_at]));
+  return ids.filter((id) => {
+    const timestamp = Date.parse(updated.get(id) || '');
+    return !Number.isFinite(timestamp) || timestamp > now || now - timestamp >= 24 * 3600000;
+  });
+}
+
 export async function collectionPages<T>(
   limit: number,
   fetchPage: (from: number, to: number) => Promise<T[]>,
