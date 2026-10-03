@@ -1,4 +1,4 @@
-# Free workspace status — October 3, 2026
+# Free workspace status — October 4, 2026
 
 ## Available now
 
@@ -24,6 +24,11 @@
 - The same sandbox subscription accepted an immediate Creator-to-Pro change. Paddle's preview showed USD 14.00 due immediately and USD 29.00 recurring; the API then reported the Pro price. A cancellation request for the next billing period left the subscription active with a scheduled cancellation. These checks exercised Paddle directly, not HeistSignal's webhook or entitlement code.
 - The local application still has no `PADDLE_WEBHOOK_SECRET` and its Supabase connection targets production. Paid access remains disabled. An isolated Supabase database and Auth project is needed to verify the application webhook, entitlements, failed payments, renewals and revocation without altering production records.
 
+## October 4 follow-up
+
+- A fresh read-only collection report found 35 successful jobs and one failed job in the preceding 72 hours. The failed record was a previous worker marked timed out after two hours on October 3; subsequent collection recovered. The latest wave was about 1.1 hours old, no topic signal was older than 12 hours, and 4,326 of 4,563 recent videos had at least three samples. Two were older than six hours. This measures collection coverage, not predictive accuracy.
+- A Paddle Sandbox customer portal session was created for the synthetic subscriber; the returned portal host was `sandbox-customer-portal.paddle.com`. A second isolated checkout used Paddle's documented declined test card. Its browser displayed the decline message; the API reported a retryable `ready` transaction and no subscription. This still does not test HeistSignal's webhook or entitlement handling.
+
 ## Work in this audit
 
 - Update Next.js and its ESLint package to 16.3.6 and repair the development dependency tree. The dependency audit now reports no known findings.
@@ -44,7 +49,7 @@ The local backup task initially returned exit code 1 because its newest encrypte
 | Registrar contact | Domain active; no explicit contact-verification status found in inspected Namecheap pages | Obtain an authoritative contact-verification status or resend/complete current verification if needed |
 | Restore readiness | A fresh encrypted 48-table export and isolated restore drill passed after the migration; the scheduled task returned 0 and left no drill files/processes | Verify independent-device/key recovery and replacement-project Auth configuration; local backup tasks require an online signed-in PC |
 | Provider account protection | Disposable-account application MFA lifecycle passed; Namecheap 2FA was off when inspected | Owner enables and confirms MFA for Namecheap and other provider accounts without sharing recovery secrets |
-| Commercial launch | Paddle Sandbox catalog, completed test checkout, plan change and scheduled cancellation were verified directly with Paddle; paid checkout remains disabled | Provide isolated database/Auth, configure sandbox webhook and verify application entitlements, renewal, failed payment and revocation; resolve Serbian business/tax/transfer requirements before live onboarding |
+| Commercial launch | Paddle Sandbox catalog, completed checkout, declined checkout, customer portal, plan change and scheduled cancellation were verified directly with Paddle; paid checkout remains disabled | Provide isolated database/Auth, configure sandbox webhook and verify application entitlements, renewal, failed payment and revocation; resolve Serbian business/tax/transfer requirements before live onboarding |
 | Prediction quality | Collection health and 202 signal records are measured | Define outcome labels and observe a prospective window before reporting calibration or accuracy |
 
 Topic email alerts remain planned. Render Free can sleep, and free resource or SMTP allowances can limit availability. This is a working Free research workspace, not a certified or continuously available commercial service.
