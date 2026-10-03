@@ -1,4 +1,4 @@
-# Free workspace status — October 2, 2026
+# Free workspace status — October 3, 2026
 
 ## Available now
 
@@ -8,6 +8,21 @@
 - The YouTube API Services compliance review was completed September 30. Google's response said no further action was required at that time; it did not grant a quota increase or specific derived-metric approval.
 - Hosted collection remains healthy in the October 2 read-only report: 36 successful jobs in 72 hours, ten topic signals with none older than 12 hours, and a largest collection gap of about two hours. After the first new collector cycle, 4,376 recent videos were present: 4,149 with at least three samples, 222 newly discovered with one, and five with two. One video was older than six hours. This measures coverage, not predictive accuracy.
 - Password recovery uses confirmed email and a short-lived, session-bound reset grant. Paid checkout controls remain disabled while Paddle is unconfigured.
+
+## October 2 live verification and Paddle sandbox
+
+- A new disposable account using an owner-controlled Gmail alias received the production confirmation email from `noreply@heistsignal.online`. Following its link completed confirmation, onboarding and an authenticated dashboard load. The recovery email also arrived and its link opened the short-lived reset form. The owner took over the password entry; a subsequent dashboard view was observed, but a fresh sign-out/sign-in with the new password has not yet been verified. Remove the disposable account after this check.
+- Supabase Auth email confirmation remains enabled and custom SMTP is configured. This proves the two tested emails arrived; it does not establish a delivery rate across providers.
+- Namecheap shows `heistsignal.online` active with privacy protection and an expiry of September 10, 2027. The account does not expose a clear verified-contact indicator in the pages inspected, so registrant-contact verification remains open. Its two-factor authentication was off when inspected; the owner was directed to enable an authenticator and retain recovery codes privately.
+- The owner created and email-verified a separate Paddle **Sandbox** account. Three active SaaS products match the application catalog: Creator USD 15/month, Pro USD 29/month and Studio USD 59/month, each with quantity one and no trial. Paddle marked catalog setup complete. An API key expiring December 31, 2026 has only customer, transaction and subscription read/write plus customer-portal-session write permissions. A `test_` client token and the sandbox price IDs are saved only in ignored `.env.local`; a read-only API preflight confirmed the key can read the test customer, transaction and subscription lists. Do not copy sandbox values to Render or switch Paddle to live.
+- `PADDLE_WEBHOOK_SECRET` remains unset, so `hasBillingProvider()` still disables checkout even in the local app. The current `.env.local` also points to the production Supabase project. A complete sandbox payment/webhook/cancellation test must use a separate database and Auth environment so it cannot create paid entitlements in production.
+- A read-only aggregate preflight counted 202 signals across ten topics and 682 topic snapshots. Of the signals, 117 are at least 24 hours old. These are candidate observation records, not labeled outcomes or calibrated predictive accuracy.
+
+## October 3 isolated Paddle checkout
+
+- Paddle Sandbox accepted the default payment link at `https://heistsignal.online/billing`. An isolated local Paddle.js page opened a Creator checkout for a synthetic customer and completed it with Paddle's test card. The browser displayed checkout success; the Paddle API then returned a completed transaction and active subscription. No real payment or production application account was involved.
+- The same sandbox subscription accepted an immediate Creator-to-Pro change. Paddle's preview showed USD 14.00 due immediately and USD 29.00 recurring; the API then reported the Pro price. A cancellation request for the next billing period left the subscription active with a scheduled cancellation. These checks exercised Paddle directly, not HeistSignal's webhook or entitlement code.
+- The local application still has no `PADDLE_WEBHOOK_SECRET` and its Supabase connection targets production. Paid access remains disabled. An isolated Supabase database and Auth project is needed to verify the application webhook, entitlements, failed payments, renewals and revocation without altering production records.
 
 ## Work in this audit
 
@@ -24,12 +39,12 @@ The local backup task initially returned exit code 1 because its newest encrypte
 
 | Item | Current evidence | Next required result |
 | --- | --- | --- |
-| Recovery email end to end | A live email reached the reset form in the requesting browser; security tests passed | A disposable account completes an actual password change and signs in; the owner's password must not be changed |
-| Registration after hosting migration | Earlier confirmation-mail delivery was user reported | Confirm a new disposable account through a delivered email after the hosting cutover |
-| Registrar contact | Namecheap rejects the old verification link as used or expired | Check current contact status in the authenticated registrar dashboard |
+| Recovery email end to end | Live reset email arrived; the owner used the reset page and a dashboard was later visible | Verify fresh password sign-in, then remove only the exact disposable account; the owner's primary password must not be changed |
+| Registration after hosting migration | New disposable account confirmed through the delivered production email and reached the dashboard | Complete disposable-account cleanup after the recovery check |
+| Registrar contact | Domain active; no explicit contact-verification status found in inspected Namecheap pages | Obtain an authoritative contact-verification status or resend/complete current verification if needed |
 | Restore readiness | A fresh encrypted 48-table export and isolated restore drill passed after the migration; the scheduled task returned 0 and left no drill files/processes | Verify independent-device/key recovery and replacement-project Auth configuration; local backup tasks require an online signed-in PC |
-| Provider account protection | Disposable-account application MFA lifecycle passed | Confirm owner and provider-account MFA without changing owner credentials in an unattended test |
-| Commercial launch | Serbian operator disclosures and a source-based legal review exist; paid checkout is disabled | Resolve business/tax/transfer requirements, Paddle onboarding and complete sandbox billing lifecycle tests before enabling payments |
-| Prediction quality | Collection health is measured | Calibrate scores against explicit outcome labels and a prospective observation window; the current coverage report does not prove accuracy |
+| Provider account protection | Disposable-account application MFA lifecycle passed; Namecheap 2FA was off when inspected | Owner enables and confirms MFA for Namecheap and other provider accounts without sharing recovery secrets |
+| Commercial launch | Paddle Sandbox catalog, completed test checkout, plan change and scheduled cancellation were verified directly with Paddle; paid checkout remains disabled | Provide isolated database/Auth, configure sandbox webhook and verify application entitlements, renewal, failed payment and revocation; resolve Serbian business/tax/transfer requirements before live onboarding |
+| Prediction quality | Collection health and 202 signal records are measured | Define outcome labels and observe a prospective window before reporting calibration or accuracy |
 
 Topic email alerts remain planned. Render Free can sleep, and free resource or SMTP allowances can limit availability. This is a working Free research workspace, not a certified or continuously available commercial service.
