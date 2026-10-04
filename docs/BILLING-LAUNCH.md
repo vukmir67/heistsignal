@@ -12,7 +12,7 @@ The public Free workspace is available at https://heistsignal.online. The applic
 - Studio's second creator profile persisted and changed Content Studio format to Shorts. Ownership/plan limits are checked before reserving AI quota. No production AI call was made during billing QA.
 - Billing was inspected at actual 390/768/1440 px without horizontal overflow after repairing mobile pricing. Content Studio profile selection was checked on mobile. Final checkout tab console had no application errors. Reduced-motion emulation is unavailable; no motion behavior changed.
 
-Automatic-delivery testing used a temporary relay exposing only `/api/webhooks/paddle`. Its Sandbox signing secret appeared once in tool output. The temporary notification destination must stay inactive after cleanup and its secret must not be reused; subsequent testing/Live needs a fresh destination and secret.
+Automatic-delivery testing used a temporary relay exposing only `/api/webhooks/paddle`. Its Sandbox signing secret appeared once in tool output. Cleanup is complete: the destination is inactive, the secret is removed from test configuration, both new test subscriptions are canceled, and helper/dev/relay/tunnel processes are stopped. Subsequent testing/Live needs a fresh destination and secret.
 
 ## Live setup
 
