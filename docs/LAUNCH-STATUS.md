@@ -2,6 +2,8 @@
 
 ## Available now
 
+October 4 subscription follow-up supersedes the earlier pending Sandbox status below: application checkout, actual automatic Paddle lifecycle delivery, proration, cancellation, revocation and resubscription now passed in the separate `heistsignal-billing-test` project. Production migration eight is applied. Real revenue still requires Paddle Live approval/configuration. See [subscription launch](BILLING-LAUNCH.md) and [dependency security exception](DEPENDENCY-SECURITY.md); the earlier clean full audit is superseded by the bounded development-only exception.
+
 - Public HTTPS site on Render Free with Cloudflare DNS and Supabase authentication/database. Hosted collection does not require the owner's PC.
 - Confirmed-email signup, dashboard, radar, source-linked research, competitors, profile settings and downloadable research briefs. Free limits and paid access rules remain in force.
 - Content Studio AI is active on the hosted service. An owner-generated pack was saved, reopened and charged against the Free allowance on October 1. AI clustering is disabled. The restricted provider key needs rotation within its 30-day lifetime; see `OPERATIONS.md`.

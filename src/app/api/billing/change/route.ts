@@ -3,7 +3,7 @@ import { route, jsonBody } from '@/lib/http';
 import { isDemo } from '@/lib/env';
 import { requireUser, getEntitlement, AppError } from '@/lib/auth';
 import { adminClient, checked } from '@/lib/supabase/server';
-import { billing } from '@/lib/billing/provider';
+import { billing, requireBillingConnection } from '@/lib/billing/provider';
 import type { Json } from '@/types/database';
 type Preview = {
   currency_code: string;
@@ -14,9 +14,15 @@ type Preview = {
 export const POST = route(async (req) => {
   if (isDemo()) throw new AppError('Plan changes are disabled in demo mode.', 409);
   const user = await requireUser();
+  requireBillingConnection();
   const { subscription } = await getEntitlement(user.id);
   if (!subscription?.provider_subscription_id || subscription.status !== 'active')
     throw new AppError('Plan changes require an active paid subscription.', 409);
+  if (subscription.cancel_at_period_end)
+    throw new AppError(
+      'Your subscription is scheduled to end. Manage renewal in the billing portal before changing plans.',
+      409,
+    );
   const input = z
     .discriminatedUnion('action', [
       z.object({ action: z.literal('preview'), plan: z.enum(['creator', 'pro', 'studio']) }),
@@ -25,6 +31,7 @@ export const POST = route(async (req) => {
     .parse(await jsonBody(req));
   const db = adminClient();
   if (input.action === 'preview') {
+    if (input.plan === subscription.plan) throw new AppError('You are already on this plan.', 409);
     const price = process.env[`PADDLE_PRICE_${input.plan.toUpperCase()}`];
     if (!price) throw new AppError('This plan is not configured for billing.', 503);
     const preview = await billing.request<Preview>(

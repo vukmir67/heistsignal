@@ -6,6 +6,8 @@ import { toast } from 'sonner';
 import { Button } from './ui/button';
 import { PLANS } from '@/config/plans';
 import { PlanChange } from './plan-change';
+import { BillingConfirmation } from './billing-confirmation';
+import { useRouter } from 'next/navigation';
 import type { Dataset } from '@/types/domain';
 export function BillingView({
   data,
@@ -16,6 +18,10 @@ export function BillingView({
   canManage = false,
   hasSubscription = false,
   billingAvailable = false,
+  sandboxBilling = false,
+  confirmationPlan,
+  pendingCheckout = false,
+  supportEmail,
 }: {
   data: Dataset;
   status: string;
@@ -25,10 +31,15 @@ export function BillingView({
   canManage?: boolean;
   hasSubscription?: boolean;
   billingAvailable?: boolean;
+  sandboxBilling?: boolean;
+  confirmationPlan?: string;
+  pendingCheckout?: boolean;
+  supportEmail: string;
 }) {
+  const router = useRouter();
   const [busy, setBusy] = useState('');
   const [cancelConfirm, setCancelConfirm] = useState(false);
-  async function action(type: 'checkout' | 'cancel' | 'portal', plan?: string) {
+  async function action(type: 'checkout' | 'cancel' | 'portal' | 'discard', plan?: string) {
     setBusy(plan || type);
     try {
       const res = await fetch('/api/billing', {
@@ -54,7 +65,9 @@ export function BillingView({
           eventCallback: (event) => {
             if (event.name === 'checkout.completed') {
               toast.success('Payment received. Your plan will update after confirmation.');
-              window.setTimeout(() => window.location.reload(), 2500);
+              router.push(
+                `/billing?checkout=complete&plan=${plan === 'founding' ? 'creator' : plan}`,
+              );
             }
           },
         });
@@ -64,13 +77,14 @@ export function BillingView({
           settings: {
             theme: 'light',
             displayMode: 'overlay',
-            successUrl: `${window.location.origin}/billing?checkout=complete`,
+            successUrl: `${window.location.origin}/billing?checkout=complete&plan=${plan === 'founding' ? 'creator' : plan}`,
           },
         });
       }
       if (result.message) {
         toast.success(result.message);
         setCancelConfirm(false);
+        router.refresh();
       }
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Payment request failed.');
@@ -99,6 +113,33 @@ export function BillingView({
         <div className="notice">
           Paid plans are not available yet. Your current workspace remains available, and no new
           payment can be made here.
+        </div>
+      )}
+      {sandboxBilling && (
+        <div className="notice">
+          Sandbox billing test: no real money is charged. Test subscriptions apply only to this
+          isolated workspace.
+        </div>
+      )}
+      {confirmationPlan && (
+        <BillingConfirmation expectedPlan={confirmationPlan} supportEmail={supportEmail} />
+      )}
+      {data.mode === 'live' && status === 'past_due' && (
+        <div className="notice">
+          Your subscription payment is overdue. Paid features are paused. Use Manage payment & plan
+          to update your payment method; access returns after confirmed payment.
+        </div>
+      )}
+      {data.mode === 'live' && pendingCheckout && billingAvailable && (
+        <div className="notice">
+          <p>
+            An earlier checkout is pending. Choose the same plan to resume it. To choose another
+            plan, close the unpaid checkout first. A payment already processing cannot be closed
+            here.
+          </p>
+          <Button size="sm" variant="outline" disabled={!!busy} onClick={() => action('discard')}>
+            Close unpaid checkout
+          </Button>
         </div>
       )}
       <section className="panel billing-summary">
@@ -204,7 +245,17 @@ export function BillingView({
           </div>
         ))}
       </div>
-      {data.mode === 'live' && status === 'active' && <PlanChange />}
+      {data.mode === 'live' &&
+        hasSubscription &&
+        canManage &&
+        status === 'active' &&
+        !cancelPending && <PlanChange currentPlan={data.plan} />}
+      {cancelPending && (
+        <div className="notice">
+          Renewal is canceled. Use Manage payment & plan to review your subscription before
+          requesting a plan change.
+        </div>
+      )}
       {founding?.enabled && (
         <section className="notice" style={{ marginTop: 25 }}>
           <h3>Founding Creator · $49 first year</h3>
@@ -224,7 +275,8 @@ export function BillingView({
       )}
       <p style={{ fontSize: 12, marginTop: 25 }}>
         Prices in USD. Applicable tax and renewal terms are displayed at checkout. Paddle manages
-        payments. Plan access updates only after verified provider confirmation.
+        payments. Plan access updates only after verified provider confirmation. Need help?{' '}
+        <a href={`mailto:${supportEmail}`}>Contact support</a>.
       </p>
     </>
   );

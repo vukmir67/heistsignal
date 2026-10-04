@@ -1,5 +1,8 @@
 import type { NextConfig } from 'next';
 const config: NextConfig = {
+  // Isolated billing QA must not replace the usual build/public environment.
+  distDir:
+    process.env.HEISTSIGNAL_BUILD_DIR === '.next-billing-test' ? '.next-billing-test' : '.next',
   poweredByHeader: false,
   async headers() {
     return [

@@ -2272,6 +2272,7 @@ small {
     padding: 25px;
   }
   .pricing-grid {
+    grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
   .price-card {

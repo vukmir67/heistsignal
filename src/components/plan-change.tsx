@@ -10,8 +10,8 @@ type Quote = {
   recurring: string | null;
   currency: string;
 };
-export function PlanChange() {
-  const [plan, setPlan] = useState('creator');
+export function PlanChange({ currentPlan }: { currentPlan: string }) {
+  const [plan, setPlan] = useState(currentPlan === 'creator' ? 'pro' : 'creator');
   const [quote, setQuote] = useState<Quote | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -76,7 +76,11 @@ export function PlanChange() {
             <option value="pro">Pro · $29 / month</option>
             <option value="studio">Studio · $59 / month</option>
           </select>
-          <Button variant="outline" disabled={busy} onClick={() => request('preview')}>
+          <Button
+            variant="outline"
+            disabled={busy || plan === currentPlan}
+            onClick={() => request('preview')}
+          >
             Preview plan change
           </Button>
         </div>

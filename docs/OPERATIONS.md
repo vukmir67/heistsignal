@@ -1,4 +1,18 @@
-# Current operating state — 2026-09-29
+# Current operating state — 2026-10-04
+
+## Subscription launch preparation — October 4
+
+The isolated Supabase project `heistsignal-billing-test` now exercises actual Paddle Sandbox checkout and lifecycle delivery. A new Creator subscription was confirmed automatically from real `subscription.created`/`subscription.activated` events after cancellation of a prior Studio subscription. Provider proration, end-of-period cancellation, immediate test revocation and return to Free were checked. Content Studio enforces creator-profile preferences, ownership and plan limits. Checkout requests are serialized; uncertain outcomes cannot silently create a second payment. Entitlement updates and matching checkout completion commit atomically.
+
+All 154 application/database tests and 19 operations tests passed, with clean typecheck/lint, production build and 41 HTTP checks. Billing was inspected at actual 390/768/1440 px; mobile pricing overflow was repaired. Before production migration `202610040008_atomic_billing.sql`, a fresh encrypted native backup exported 48 tables (20,499,507 compressed bytes), expiring October 5 at 20:23:14 UTC. The migration passed; all 27 public tables retain RLS. Real revenue still requires approved Paddle Live setup; current public checkout remains disabled.
+
+The runtime dependency audit is clean. The full audit found an unpatched development-only `braces` denial-of-service advisory in the Next ESLint chain. CI accepts only that exact dev-only advisory until October 18 and fails on runtime/new findings; see `DEPENDENCY-SECURITY.md`. No dependency version changed. Exact Live setup, reconciliation and verification limits are in `BILLING-LAUNCH.md`. Hosted release and temporary test cleanup evidence follow when completed.
+
+## Content Studio AI activation — October 1
+
+The earlier OpenAI key was revoked and replaced with a 30-day restricted key granting Responses Write. The replacement key is stored only in ignored local `.env.local` and the Render service environment; `AI_MODEL=gpt-6-luna` is set in both places. AI clustering remains disabled. The owner funded API credit separately from ChatGPT. The local Responses structured-output check passed with the actual Content Pack schema (12 fields).
+
+Render saved the AI environment variables and completed a rebuild/deploy as `dep-dav83kvavr4c738ov7o0` (`Deploy succeeded | Live`). In the signed-in production Content Studio, one real pack for Gameplay Details was generated, the Free allowance changed from 3/3 to 2/3, and the pack reopened from Recent content packs after reload. The browser recorded no application console errors; its warnings came from an extension. This verifies the owner flow and persistence, not every account or plan. Monitor API usage and rotate the key before its 30-day expiry.
 
 ## YouTube compliance review — completed September 30
 

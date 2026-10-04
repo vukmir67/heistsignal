@@ -9,22 +9,26 @@ import { BriefDownload } from './brief-download';
 import { researchBrief, briefFilename } from '@/lib/research-brief';
 import type { Dataset } from '@/types/domain';
 import type { ContentPack } from '@/lib/ai/schema';
+import type { GenerationProfile } from '@/lib/ai/profiles';
 export function Generator({
   data,
   initialTopic,
   providerAvailable,
   history = [],
+  profiles = [],
 }: {
   data: Dataset;
   initialTopic?: string;
   providerAvailable: boolean;
   history?: { id: string; pack: ContentPack; created_at: string }[];
+  profiles?: GenerationProfile[];
 }) {
   const [selected, setSelected] = useState(
     data.topics.find((t) => t.slug === initialTopic)?.id || data.topics[0]?.id || '',
   );
   const [angle, setAngle] = useState('Evidence-first analysis');
-  const [format, setFormat] = useState('Both');
+  const [profileId, setProfileId] = useState(profiles[0]?.id || '');
+  const [format, setFormat] = useState(profiles[0]?.content_type || 'Both');
   const [busy, setBusy] = useState(false);
   const [pack, setPack] = useState<ContentPack | null>(null);
   const [packTopic, setPackTopic] = useState('');
@@ -45,6 +49,7 @@ export function Generator({
           angle,
           format,
           request_id: crypto.randomUUID(),
+          ...(profileId ? { profile_id: profileId } : {}),
         }),
       });
       const result = await response.json();
@@ -144,6 +149,31 @@ export function Generator({
               </select>
             </div>
           )}
+          {profiles.length > 0 && (
+            <div className="field">
+              <label htmlFor="gen-profile">Creator profile</label>
+              <select
+                id="gen-profile"
+                value={profileId}
+                disabled={busy}
+                onChange={(e) => {
+                  setProfileId(e.target.value);
+                  const profile = profiles.find((entry) => entry.id === e.target.value);
+                  if (profile) setFormat(profile.content_type);
+                }}
+              >
+                {profiles.map((profile) => (
+                  <option key={profile.id} value={profile.id}>
+                    {profile.name}
+                  </option>
+                ))}
+              </select>
+              <p style={{ fontSize: 11, marginTop: 8 }}>
+                Drafts use this profile’s format and production preferences.{' '}
+                <Link href="/settings">Edit profiles</Link>.
+              </p>
+            </div>
+          )}
           <div className="field">
             <label htmlFor="gen-topic">Topic opportunity</label>
             <select
@@ -165,7 +195,7 @@ export function Generator({
               id="gen-format"
               disabled={busy}
               value={format}
-              onChange={(e) => setFormat(e.target.value)}
+              onChange={(e) => setFormat(e.target.value as GenerationProfile['content_type'])}
             >
               <option>Both</option>
               <option>Long-form</option>

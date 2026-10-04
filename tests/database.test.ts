@@ -19,6 +19,7 @@ beforeAll(async () => {
     '202609280005_security.sql',
     '202609280006_policy_revision.sql',
     '202610010007_collection_billing_integrity.sql',
+    '202610040008_atomic_billing.sql',
   ])
     await db.exec(readFileSync(new URL(`../supabase/migrations/${file}`, import.meta.url), 'utf8'));
   await db.query('insert into auth.users(id,email) values($1,$2),($3,$4)', [
@@ -485,6 +486,70 @@ describe('PostgreSQL migrations and protected business transactions', () => {
     await expect(
       db.query('select reserve_founding($1,$2)', [other, 'pri_founding']),
     ).rejects.toThrow('sold out');
+  });
+  it('atomically holds uncertain checkouts and reuses one payable transaction across retries', async () => {
+    await db.exec('BEGIN');
+    try {
+      const testUser = randomUUID();
+      await db.query('insert into auth.users(id,email) values($1,$2)', [
+        testUser,
+        'checkout-isolation@example.test',
+      ]);
+      await db.query(
+        "update subscriptions set provider_customer_id='ctm_isolated' where user_id=$1",
+        [testUser],
+      );
+      const reserve = async (plan = 'creator', price = 'pri_creator') =>
+        (
+          await db.query<{
+            result: { id: string; claimed: boolean; transaction_id: string | null; plan: string };
+          }>('select reserve_billing_checkout($1,$2,$3,$4) as result', [
+            testUser,
+            'ctm_isolated',
+            plan,
+            price,
+          ])
+        ).rows[0].result;
+      const first = await reserve();
+      expect(first.claimed).toBe(true);
+      expect(await reserve()).toMatchObject({ id: first.id, claimed: false, transaction_id: null });
+      await db.query("update billing_checkouts set request_status='unknown' where id=$1", [
+        first.id,
+      ]);
+      expect(await reserve()).toMatchObject({ id: first.id, claimed: false });
+      await db.query(
+        "update billing_checkouts set transaction_id='txn_isolated',request_status='ready' where id=$1",
+        [first.id],
+      );
+      expect(await reserve('studio', 'pri_studio')).toMatchObject({
+        id: first.id,
+        plan: 'creator',
+        claimed: false,
+        transaction_id: 'txn_isolated',
+      });
+      expect(
+        (
+          await db.query('select count(*)::int as n from billing_checkouts where user_id=$1', [
+            testUser,
+          ])
+        ).rows[0],
+      ).toEqual({ n: 1 });
+      await db.query("update billing_checkouts set request_status='canceled' where id=$1", [
+        first.id,
+      ]);
+      expect((await reserve('studio', 'pri_studio')).claimed).toBe(true);
+      for (const role of ['anon', 'authenticated'])
+        expect(
+          (
+            await db.query<{ allowed: boolean }>(
+              "select has_function_privilege($1,'public.reserve_billing_checkout(uuid,text,text,text)','execute') as allowed",
+              [role],
+            )
+          ).rows[0].allowed,
+        ).toBe(false);
+    } finally {
+      await db.exec('ROLLBACK');
+    }
   });
   it('prevents ordinary users from promoting themselves via billing', async () => {
     await db.exec('grant update on subscriptions to authenticated; set role authenticated;');

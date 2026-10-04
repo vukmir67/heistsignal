@@ -1,14 +1,21 @@
 import 'server-only';
 import { AppError } from '@/lib/auth';
+import { billingConfiguration } from './config';
+export function requireBillingConnection() {
+  const config = billingConfiguration();
+  if (!config.connected)
+    throw new AppError('Billing is not available. No payment request was created.', 503);
+  return config;
+}
 export interface BillingProvider {
   request<T>(path: string, body?: unknown, method?: string): Promise<T>;
 }
+export class BillingRequestRejected extends AppError {}
 export class PaddleProvider implements BillingProvider {
   async request<T>(path: string, body?: unknown, method = 'POST'): Promise<T> {
-    if (!process.env.PADDLE_API_KEY)
-      throw new AppError('Billing is not connected. You have not been charged.', 503);
+    const config = requireBillingConnection();
     const root =
-      process.env.PADDLE_ENVIRONMENT === 'production'
+      config.environment === 'production'
         ? 'https://api.paddle.com'
         : 'https://sandbox-api.paddle.com';
     let response: Response;
@@ -29,10 +36,20 @@ export class PaddleProvider implements BillingProvider {
         502,
       );
     }
-    const result = await response.json();
-    if (!response.ok)
-      throw new AppError(
+    const result = await response.json().catch(() => null);
+    if (!response.ok) {
+      const ErrorType =
+        response.status >= 400 && response.status < 500 && response.status !== 408
+          ? BillingRequestRejected
+          : AppError;
+      throw new ErrorType(
         'Paddle could not complete this billing request. Please check your billing details and try again.',
+        502,
+      );
+    }
+    if (!result?.data)
+      throw new AppError(
+        'The payment service returned an incomplete response. Check billing before retrying.',
         502,
       );
     return result.data as T;

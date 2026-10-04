@@ -1,10 +1,19 @@
 import { z } from 'zod';
 import { route, jsonBody } from '@/lib/http';
-import { isDemo } from '@/lib/env';
+import { isDemo, hasBillingProvider } from '@/lib/env';
 import { requireUser, getEntitlement, AppError } from '@/lib/auth';
 import { adminClient, checked } from '@/lib/supabase/server';
-import { billing } from '@/lib/billing/provider';
+import { billing, requireBillingConnection, BillingRequestRejected } from '@/lib/billing/provider';
 import { recordEvent } from '@/lib/analytics';
+export const GET = route(async () => {
+  const user = await requireUser();
+  const { plan, subscription } = await getEntitlement(user.id);
+  return {
+    plan,
+    status: subscription?.status || 'free',
+    cancel_pending: !!subscription?.cancel_at_period_end,
+  };
+});
 export const POST = route(async (req) => {
   if (isDemo())
     throw new AppError(
@@ -13,13 +22,65 @@ export const POST = route(async (req) => {
     );
   const input = z
     .object({
-      action: z.enum(['checkout', 'cancel', 'portal']),
+      action: z.enum(['checkout', 'cancel', 'portal', 'discard']),
       plan: z.enum(['creator', 'pro', 'studio', 'founding']).optional(),
     })
     .parse(await jsonBody(req));
   const user = await requireUser();
+  requireBillingConnection();
+  if (input.action === 'checkout' && !hasBillingProvider())
+    throw new AppError('Paid checkout is not available yet. No payment request was created.', 503);
   const { subscription } = await getEntitlement(user.id);
   const db = adminClient();
+  if (input.action === 'discard') {
+    const pending = checked(
+      await db
+        .from('billing_checkouts')
+        .select('id,transaction_id,is_founding')
+        .eq('user_id', user.id)
+        .eq('completed', false)
+        .in('request_status', ['ready', 'unknown'])
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle(),
+    );
+    if (!pending?.transaction_id)
+      throw new AppError(
+        'No unpaid checkout can be closed. If a previous request timed out, contact support before paying again.',
+        409,
+      );
+    const transaction = await billing.request<{ status: string; customer_id: string }>(
+      `/transactions/${pending.transaction_id}`,
+      undefined,
+      'GET',
+    );
+    if (transaction.customer_id !== subscription?.provider_customer_id)
+      throw new AppError('This checkout could not be verified. Contact support.', 409);
+    if (!['draft', 'ready', 'canceled'].includes(transaction.status))
+      throw new AppError(
+        'This payment is already being processed. Wait for confirmation or contact support before paying again.',
+        409,
+      );
+    if (transaction.status !== 'canceled') {
+      const canceled = await billing.request<{ status: string }>(
+        `/transactions/${pending.transaction_id}`,
+        { status: 'canceled' },
+        'PATCH',
+      );
+      if (canceled.status !== 'canceled')
+        throw new AppError(
+          'Checkout cancellation is not confirmed. Check billing before retrying.',
+          502,
+        );
+    }
+    checked(
+      await db
+        .from('billing_checkouts')
+        .update({ request_status: 'canceled' })
+        .eq('id', pending.id),
+    );
+    return { message: 'Unpaid checkout closed. You can now choose a plan.' };
+  }
   if (input.action === 'cancel') {
     if (!subscription?.provider_subscription_id)
       throw new AppError('There is no active subscription to cancel.');
@@ -60,10 +121,28 @@ export const POST = route(async (req) => {
       email: user.email,
       custom_data: { heistsignal_user_id: user.id },
     });
-    customer = created.id;
-    checked(
-      await db.from('subscriptions').upsert({ user_id: user.id, provider_customer_id: customer }),
+    // Only the first concurrent request may associate its newly created customer.
+    // Never replace the customer identity after a checkout has already started.
+    const claimed = checked(
+      await db
+        .from('subscriptions')
+        .update({ provider_customer_id: created.id })
+        .eq('user_id', user.id)
+        .is('provider_customer_id', null)
+        .select('provider_customer_id')
+        .maybeSingle(),
     );
+    customer =
+      claimed?.provider_customer_id ||
+      checked(
+        await db
+          .from('subscriptions')
+          .select('provider_customer_id')
+          .eq('user_id', user.id)
+          .single(),
+      )?.provider_customer_id;
+    if (!customer)
+      throw new AppError('Your billing account is not ready. Please contact support.', 409);
   }
   let checkoutId: string;
   if (input.plan === 'founding') {
@@ -75,22 +154,67 @@ export const POST = route(async (req) => {
     const existing = checked(
       await db
         .from('billing_checkouts')
-        .select('transaction_id,completed')
+        .select('transaction_id,completed,request_status')
         .eq('id', checkoutId)
         .single(),
     );
     if (existing?.completed)
       throw new AppError('This account has already redeemed the founding offer.', 409);
     if (existing?.transaction_id) return { transaction_id: existing.transaction_id };
-  } else {
-    const result = checked(
+    const claim = checked(
       await db
         .from('billing_checkouts')
-        .insert({ user_id: user.id, customer_id: customer, plan: input.plan, price_id: price })
+        .update({ request_status: 'creating' })
+        .eq('id', checkoutId)
+        .eq('request_status', 'new')
         .select('id')
-        .single(),
+        .maybeSingle(),
     );
-    if (!result) throw new AppError('Could not initialize checkout.', 503);
+    if (!claim)
+      throw new AppError('This checkout is already being prepared. Wait before retrying.', 409);
+  } else {
+    const reservation = await db.rpc('reserve_billing_checkout', {
+      p_user: user.id,
+      p_customer: customer,
+      p_plan: input.plan,
+      p_price: price,
+    });
+    if (reservation.error)
+      throw new AppError(
+        'A subscription or checkout is already being processed. Refresh billing before retrying.',
+        409,
+      );
+    const result = z
+      .object({
+        id: z.uuid(),
+        transaction_id: z.string().nullable(),
+        plan: z.string(),
+        claimed: z.boolean(),
+      })
+      .parse(reservation.data);
+    if (!result.claimed) {
+      if (!result.transaction_id)
+        throw new AppError(
+          'Your previous checkout request is still being verified. Contact support if it does not finish; do not start another payment.',
+          409,
+        );
+      if (result.plan !== input.plan)
+        throw new AppError(
+          'You already have an unpaid checkout for another plan. Resume it or close the unpaid checkout below before choosing a different plan.',
+          409,
+        );
+      const transaction = await billing.request<{ status: string }>(
+        `/transactions/${result.transaction_id}`,
+        undefined,
+        'GET',
+      );
+      if (!['draft', 'ready'].includes(transaction.status))
+        throw new AppError(
+          'Your previous payment needs confirmation. Refresh billing or close the unpaid checkout below before trying again.',
+          409,
+        );
+      return { transaction_id: result.transaction_id };
+    }
     checkoutId = result.id;
   }
   try {
@@ -105,7 +229,7 @@ export const POST = route(async (req) => {
     checked(
       await db
         .from('billing_checkouts')
-        .update({ transaction_id: transaction.id, customer_id: customer })
+        .update({ transaction_id: transaction.id, customer_id: customer, request_status: 'ready' })
         .eq('id', checkoutId),
     );
     await recordEvent(user.id, 'checkout_started', {
@@ -114,11 +238,10 @@ export const POST = route(async (req) => {
     });
     return { transaction_id: transaction.id };
   } catch (error) {
-    if (input.plan !== 'founding')
-      await db
-        .from('billing_checkouts')
-        .update({ expires_at: new Date().toISOString() })
-        .eq('id', checkoutId);
+    await db
+      .from('billing_checkouts')
+      .update({ request_status: error instanceof BillingRequestRejected ? 'canceled' : 'unknown' })
+      .eq('id', checkoutId);
     throw error;
   }
 });

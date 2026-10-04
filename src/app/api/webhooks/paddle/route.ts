@@ -6,8 +6,14 @@ import { adminClient, checked } from '@/lib/supabase/server';
 import { isDemo } from '@/lib/env';
 import { boundedText } from '@/lib/http';
 import { AppError } from '@/lib/auth';
+import { billingConfiguration } from '@/lib/billing/config';
 export async function POST(req: Request) {
   if (isDemo()) return NextResponse.json({ error: 'Payments disabled in demo.' }, { status: 409 });
+  if (!billingConfiguration().connected)
+    return NextResponse.json(
+      { error: 'Billing is not configured for this environment.' },
+      { status: 503 },
+    );
   let raw: string;
   try {
     raw = await boundedText(req, 262144);
@@ -48,14 +54,8 @@ export async function POST(req: Request) {
         { error: 'Customer not associated with an account' },
         { status: 422 },
       );
-    if (
-      subscription.provider_subscription_id &&
-      subscription.provider_subscription_id !== event.data.id &&
-      ['active', 'trialing', 'past_due', 'paused'].includes(subscription.status)
-    )
-      return NextResponse.json({ error: 'Conflicting active subscription' }, { status: 409 });
     const result = checked(
-      await db.rpc('sync_subscription', {
+      await db.rpc('apply_subscription_event', {
         p_event: event.event_id,
         p_type: event.event_type,
         p_occurred: event.occurred_at,
@@ -66,20 +66,10 @@ export async function POST(req: Request) {
         p_status: event.data.status,
         p_period: event.data.current_billing_period?.ends_at || null,
         p_cancel: event.data.scheduled_change?.action === 'cancel',
+        p_transaction: event.data.transaction_id || null,
+        p_checkout: event.data.custom_data?.checkout_id || null,
       }),
     );
-    if (
-      event.event_type === 'subscription.created' &&
-      event.data.status === 'active' &&
-      event.data.transaction_id
-    )
-      checked(
-        await db.rpc('complete_paid_checkout', {
-          p_user: subscription.user_id,
-          p_customer: event.data.customer_id,
-          p_transaction: event.data.transaction_id,
-        }),
-      );
     return NextResponse.json({ received: true, applied: result });
   } catch {
     return NextResponse.json(

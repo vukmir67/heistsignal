@@ -12,7 +12,7 @@
     "test:http": "node tests/http-smoke.mjs",
     "test:http:auto": "node scripts/http-check.mjs",
     "test:auth:live": "node tests/live-auth-smoke.mjs --run",
-    "test:ops": "node --test tests/operations.test.mjs tests/collection-policy.test.mjs tests/backup-crypto.test.mjs",
+    "test:ops": "node --test tests/operations.test.mjs tests/collection-policy.test.mjs tests/backup-crypto.test.mjs tests/dependency-audit.test.mjs",
     "test:mfa:provider": "node --use-system-ca tests/live-mfa-smoke.mjs --run",
     "backup:create": "node scripts/database-backup.mjs create --project=ksbszvrvgrajgufjuels",
     "backup:verify": "node scripts/database-backup.mjs verify --project=ksbszvrvgrajgufjuels",
@@ -22,7 +22,8 @@
     "data:refresh": "node scripts/refresh-data.mjs",
     "format": "prettier --write src tests *.ts *.mjs *.json",
     "check": "npm run typecheck && npm run lint && npm test && npm run test:ops",
-    "security:check": "node scripts/security-check.mjs"
+    "security:check": "node scripts/security-check.mjs",
+    "security:dependencies": "node scripts/dependency-audit.mjs"
   },
   "dependencies": {
     "@paddle/paddle-js": "^1.4.2",

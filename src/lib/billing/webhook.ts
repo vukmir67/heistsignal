@@ -9,7 +9,11 @@ export const PaddleEvent = z.object({
     transaction_id: z.string().nullable().optional(),
     status: z.enum(['active', 'trialing', 'past_due', 'paused', 'canceled']),
     items: z.array(z.object({ price: z.object({ id: z.string() }) })).min(1),
-    current_billing_period: z.object({ ends_at: z.string() }).nullable().optional(),
+    custom_data: z.object({ checkout_id: z.uuid().optional() }).nullable().optional(),
+    current_billing_period: z
+      .object({ ends_at: z.iso.datetime({ offset: true }) })
+      .nullable()
+      .optional(),
     scheduled_change: z.object({ action: z.string() }).nullable().optional(),
   }),
 });

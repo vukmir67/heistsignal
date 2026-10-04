@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowUpRight, Check } from 'lucide-react';
 import { PLANS } from '@/config/plans';
 import { Button } from './ui/button';
+import { hasBillingProvider, isDemo } from '@/lib/env';
 const descriptions = {
   free: 'A first look at what’s moving.',
   creator: 'A clear direction for your next video.',
@@ -9,6 +10,8 @@ const descriptions = {
   studio: 'One home for every creator profile.',
 };
 export function PricingCards() {
+  const paidAvailable =
+    !isDemo() && hasBillingProvider() && process.env.PADDLE_ENVIRONMENT === 'production';
   return (
     <div className="pricing-grid public-pricing">
       {Object.entries(PLANS).map(([key, plan]) => (
@@ -26,12 +29,18 @@ export function PricingCards() {
             ${plan.price}
             <span>{plan.price ? '/ month' : '/ forever'}</span>
           </div>
-          <Button variant={key === 'creator' ? 'default' : 'outline'} asChild>
-            <Link href={key === 'free' ? '/signup' : `/billing?plan=${key}`}>
-              {key === 'free' ? 'Start free' : `Choose ${plan.name}`}
-              <ArrowUpRight size={16} />
-            </Link>
-          </Button>
+          {key !== 'free' && !paidAvailable ? (
+            <Button variant="outline" disabled>
+              Coming soon
+            </Button>
+          ) : (
+            <Button variant={key === 'creator' ? 'default' : 'outline'} asChild>
+              <Link href={key === 'free' ? '/signup' : `/billing?plan=${key}`}>
+                {key === 'free' ? 'Start free' : `Choose ${plan.name}`}
+                <ArrowUpRight size={16} />
+              </Link>
+            </Button>
+          )}
           <ul>
             {plan.features.map((feature) => (
               <li key={feature}>

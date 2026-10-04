@@ -129,7 +129,9 @@ The download is assembled from the same plan-authorized data already rendered in
 Content Studio shows an explicit unavailable state when the AI key or model is absent. Existing saved packs remain readable. Both generation buttons are disabled in that state, and the live API rejects missing provider configuration before reserving allowance. Demo template generation remains available under its existing limits. A configured provider still needs a successful live integration test; configuration presence is not a health check.
 ## OpenAI setup
 
-Set `OPENAI_API_KEY` and `AI_MODEL` to a Responses API model available to your account that supports structured outputs. There is no hard-coded production inference model. The server uses the official SDK, `responses.parse`, and a validated Content Pack schema. `store:false` is requested. Inputs include actual authorized topic analytics and bounded public-source metadata, not arbitrary browser-supplied analytics. External titles/descriptions are treated as untrusted data. The prompt forbids invented features, source URLs, certainty upgrades, and promised views.
+The `.env.example` suggests `AI_MODEL=gpt-6-luna` for Content Studio. This model supports Responses API structured outputs; confirm that your API project can access it. There is no hard-coded production inference model. To activate live generation, set `OPENAI_API_KEY` and `AI_MODEL` in the server's environment (`.env.local` locally, and the hosting provider's server-side environment for deployment), then restart or redeploy the app. Never prefix the key with `NEXT_PUBLIC_` or commit it. The key alone does not enable demo AI generation: demo packs remain deterministic templates. First test in an isolated live configuration with an authorized test account: generate one pack and check the saved result, remaining allowance, provider errors, and API usage. Then set the hosting environment for public access. API generation may incur provider charges.
+
+The server uses the official SDK, `responses.parse`, and a validated Content Pack schema. `store:false` is requested. Inputs include actual authorized topic analytics and bounded public-source metadata, not arbitrary browser-supplied analytics. External titles/descriptions are treated as untrusted data. The prompt forbids invented features, source URLs, certainty upgrades, and promised views.
 
 For optional unmatched-topic classification, set `AI_CLUSTERING_ENABLED=true`. At most 30 unmatched titles go into one request per ingestion batch; only existing taxonomy slugs are accepted. Successful results are cached. If this optional call fails, deterministic rule assignments remain in place. Studio requests use the provider’s priority processing tier where supported; confirm model/tier availability and pricing in your account.
 
@@ -138,6 +140,8 @@ Successful live packs and their contexts are committed with quota usage in one P
 Reference: [OpenAI structured outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
 
 ## Paddle setup
+
+Current verified state and the precise Live activation procedure are in [subscription launch](docs/BILLING-LAUNCH.md). Sandbox billing requires a separate Supabase Auth/database project and `PADDLE_SANDBOX_SUPABASE_URL` exactly matching its URL. Do not point Sandbox billing at the production project. Apply migration `202610040008_atomic_billing.sql`; checkout holds and webhook updates are serialized and atomic. Current public checkout stays disabled until approved Live credentials are installed.
 
 1. Start in Paddle sandbox. Create monthly USD prices for Creator $15, Pro $29, and Studio $59. Set the corresponding server `PADDLE_PRICE_*` values.
 2. Set `PADDLE_API_KEY`, `PADDLE_WEBHOOK_SECRET`, and `NEXT_PUBLIC_PADDLE_CLIENT_TOKEN`. Align both `PADDLE_ENVIRONMENT` and `NEXT_PUBLIC_PADDLE_ENVIRONMENT` (`sandbox` or `production`). Configure the app billing URL as a permitted checkout destination.

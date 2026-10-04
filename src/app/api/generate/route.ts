@@ -8,6 +8,7 @@ import { PLANS, usagePeriod } from '@/config/plans';
 import { adminClient, checked } from '@/lib/supabase/server';
 import { demoPack } from '@/lib/ai/demo-pack';
 import { generatePack } from '@/lib/ai/client';
+import { generationProfiles, selectGenerationProfile } from '@/lib/ai/profiles';
 import type { Json } from '@/types/database';
 export const maxDuration = 90;
 export const POST = route(async (req) => {
@@ -17,6 +18,7 @@ export const POST = route(async (req) => {
       angle: z.string().min(1).max(300),
       format: z.enum(['Long-form', 'Shorts', 'Both']),
       request_id: z.uuid(),
+      profile_id: z.uuid().optional(),
     })
     .parse(await jsonBody(req));
   if (!isDemo()) await requireUser();
@@ -56,6 +58,10 @@ export const POST = route(async (req) => {
     );
   const user = await requireUser();
   const { plan } = await getEntitlement(user.id);
+  const profile = selectGenerationProfile(
+    await generationProfiles(user.id, plan),
+    input.profile_id,
+  );
   const db = adminClient();
   const reservation = await db.rpc('reserve_generation', {
     p_user: user.id,
@@ -69,7 +75,7 @@ export const POST = route(async (req) => {
       429,
     );
   try {
-    const result = await generatePack(topic, input.angle, input.format, plan === 'studio');
+    const result = await generatePack(topic, input.angle, input.format, plan === 'studio', profile);
     checked(
       await db.rpc('complete_generation', {
         p_reservation: reservation.data,

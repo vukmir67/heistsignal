@@ -167,6 +167,7 @@ export type Database = {
         price_id: string;
         is_founding: boolean;
         completed: boolean;
+        request_status: 'new' | 'creating' | 'ready' | 'unknown' | 'canceled';
         expires_at: string;
         created_at: string;
       }>;
@@ -245,6 +246,10 @@ export type Database = {
         Returns: undefined;
       };
       reserve_founding: { Args: { p_user: string; p_price: string }; Returns: string };
+      reserve_billing_checkout: {
+        Args: { p_user: string; p_customer: string; p_plan: string; p_price: string };
+        Returns: Json;
+      };
       sync_subscription: {
         Args: {
           p_event: string;
@@ -257,6 +262,13 @@ export type Database = {
           p_status: string;
           p_period: string | null;
           p_cancel: boolean;
+        };
+        Returns: boolean;
+      };
+      apply_subscription_event: {
+        Args: Database['public']['Functions']['sync_subscription']['Args'] & {
+          p_transaction: string | null;
+          p_checkout: string | null;
         };
         Returns: boolean;
       };

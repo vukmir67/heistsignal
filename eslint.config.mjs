@@ -6,6 +6,7 @@ export default defineConfig([
   ...ts,
   globalIgnores([
     '.next/**',
+    '.next-billing-test/**',
     'next-env.d.ts',
     'coverage/**',
     '.redesign/**',
